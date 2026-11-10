@@ -1,4 +1,3 @@
-﻿
 # Como executar o FinQuest
 
 Este guia apresenta as etapas necessárias para executar o FinQuest localmente no Windows, utilizando **Flutter Web no Microsoft Edge**, backend em Dart/Shelf e banco de dados MySQL.
@@ -7,14 +6,15 @@ Este guia apresenta as etapas necessárias para executar o FinQuest localmente n
 
 Antes de iniciar, é necessário ter instalado:
 
-- Flutter SDK, com Dart incluído. O backend exige Dart >=3.13.0 e <4.0.0.
+- Flutter SDK, com Dart incluído. O backend exige Dart `>=3.13.0` e `<4.0.0`.
 - MySQL Server.
 - Microsoft Edge.
+- Visual Studio Code (VS Code).
 - MySQL Workbench ou outra ferramenta para executar os scripts SQL.
 
 O **Git é opcional** e será necessário apenas se você optar por clonar o repositório.
 
-Verifique se o Flutter está configurado corretamente:
+Verifique se o Flutter está configurado corretamente executando no terminal:
 
 ```powershell
 flutter doctor
@@ -36,7 +36,7 @@ Existem duas formas de obter o código-fonte do FinQuest.
 1. Acesse o repositório do FinQuest no GitHub.
 2. Clique em **Code → Download ZIP**.
 3. Extraia o arquivo em uma pasta do computador.
-4. Abra a pasta extraída que contém `pubspec.yaml`, `lib/`, `backend/` e `database/`.
+4. Localize a pasta extraída que contém `pubspec.yaml`, `lib/`, `backend/` e `database/`.
 
 **Opção 2 — Clonar com Git**
 
@@ -54,7 +54,39 @@ cd FinQuest_entregar
 
 Substitua `URL_DO_REPOSITORIO` pelo endereço real do repositório.
 
-Em qualquer uma das opções, as próximas etapas devem ser realizadas a partir da pasta principal do projeto, onde está o arquivo `pubspec.yaml`.
+### Preparar as dependências pelo VS Code
+
+1. Abra o Visual Studio Code.
+2. Clique em **Arquivo → Abrir Pasta**.
+3. Selecione a pasta principal do FinQuest, onde está o arquivo `pubspec.yaml`.
+4. No menu superior, clique em **Terminal → Novo Terminal**.
+5. Confira se o terminal está na pasta principal do projeto.
+
+Instale as dependências do Flutter:
+
+```powershell
+flutter pub get
+```
+
+Aguarde a conclusão do comando. Depois, instale as dependências do backend:
+
+```powershell
+cd backend
+dart pub get
+cd ..
+```
+
+Ao final, o terminal retornará à pasta principal do FinQuest.
+
+**Importante:** na primeira abertura do projeto, o VS Code pode apresentar muitos erros temporários porque as dependências ainda não foram instaladas. Execute `flutter pub get` e aguarde a atualização da análise do Dart antes de avaliar esses problemas.
+
+Se necessário, execute:
+
+```powershell
+flutter analyze
+```
+
+O projeto pode apresentar avisos e recomendações de estilo provenientes do FlutterFlow. Esses avisos não significam necessariamente que o aplicativo não consiga compilar.
 
 ## 3. Configurar o banco de dados
 
@@ -63,27 +95,19 @@ Inicie o MySQL e execute os scripts SQL disponíveis na pasta `database`, nesta 
 1. `database/finquest_db.sql` — cria a estrutura do banco `finquest_BD`.
 2. `database/finquest_dados_iniciais.sql` — cadastra as três missões iniciais.
 
-Os scripts podem ser executados por uma ferramenta de gerenciamento do MySQL, como o MySQL Workbench, utilizando um usuário com as permissões necessárias.
+Os scripts podem ser executados pelo MySQL Workbench ou outra ferramenta de gerenciamento do MySQL, utilizando um usuário com as permissões necessárias.
 
 **Importante:** execute os scripts em uma instalação nova. Eles não são migrações para um banco existente; executá-los novamente pode gerar erros relacionados a bancos, tabelas ou missões já existentes.
 
 ## 4. Configurar o backend
 
-Abra um terminal na pasta principal do projeto e entre na pasta `backend`:
+No VS Code, utilize o **Explorador de Arquivos**, localizado na lateral esquerda, para configurar o backend:
 
-```powershell
-cd backend
-```
-
-Instale as dependências:
-
-```powershell
-dart pub get
-```
-
-Crie um arquivo `.env` dentro da pasta `backend`, utilizando o arquivo `.env.example` como referência.
-
-Preencha as configurações de conexão com o MySQL de acordo com seu ambiente local:
+1. Localize e expanda a pasta `backend`.
+2. Encontre o arquivo `.env.example`, que contém o modelo de configuração.
+3. Clique com o botão direito sobre a pasta `backend` e selecione **Novo Arquivo**.
+4. Digite `.env` como nome do arquivo e pressione Enter.
+5. Abra o novo arquivo `.env` e preencha as configurações abaixo:
 
 ```dotenv
 DB_HOST=localhost
@@ -95,17 +119,27 @@ PORT=3000
 CORS_ALLOWED_ORIGINS=http://localhost:59107,http://127.0.0.1:59107
 ```
 
-Substitua os valores de usuário e senha pelas credenciais locais do MySQL. A variável `DB_PASSWORD` deve estar configurada.
+Substitua `SEU_USUARIO_MYSQL` e `SUA_SENHA_MYSQL` pelas credenciais do MySQL instalado em seu computador.
 
-A variável `CORS_ALLOWED_ORIGINS` permite que o Flutter Web se comunique com o backend. As origens acima correspondem à porta `59107`, utilizada na etapa 6, e devem ser informadas sem barra final.
+Pressione **Ctrl + S** para salvar o arquivo.
 
-Reinicie o backend caso altere essa configuração depois de iniciar o servidor.
+**Atenção:** os endereços de `CORS_ALLOWED_ORIGINS` devem conter `http://`, com as duas barras `/` depois dos dois-pontos. Não coloque as barras antes de `http` nem acrescente outra barra depois do número da porta.
+
+Essas origens correspondem à porta `59107`, utilizada na execução do Flutter Web.
 
 **Importante:** o arquivo `.env` contém configurações locais e não deve ser publicado no GitHub. Variáveis de ambiente definidas no terminal têm prioridade sobre os valores desse arquivo.
 
 ## 5. Iniciar o servidor
 
-Ainda na pasta `backend`, execute:
+No VS Code, abra um terminal pelo menu **Terminal → Novo Terminal**.
+
+Se o terminal estiver na pasta principal do FinQuest, entre na pasta `backend`:
+
+```powershell
+cd backend
+```
+
+Inicie o servidor:
 
 ```powershell
 dart run bin/servidor.dart
@@ -129,15 +163,17 @@ Se o banco estiver indisponível, a rota retorna HTTP 503.
 
 ## 6. Executar o Flutter Web
 
-Abra um segundo terminal na pasta principal do FinQuest, onde está o arquivo `pubspec.yaml`.
+No VS Code, abra um segundo terminal clicando em **Terminal → Novo Terminal**.
 
-Instale as dependências:
+Confira se esse terminal está na pasta principal do FinQuest, onde está o arquivo `pubspec.yaml`.
+
+Se estiver na pasta `backend`, retorne à pasta principal:
 
 ```powershell
-flutter pub get
+cd ..
 ```
 
-Execute o aplicativo no Microsoft Edge, utilizando a porta permitida no CORS:
+Execute o aplicativo no Microsoft Edge:
 
 ```powershell
 flutter run -d edge --web-port=59107
@@ -167,4 +203,4 @@ Se mudar o endereço ou a porta do Flutter Web, ajuste `CORS_ALLOWED_ORIGINS` pa
 
 **Plataforma principal de execução:** Flutter Web no Microsoft Edge.
 
-**Ambiente:** Windows, Dart/Shelf e MySQL.
+**Ambiente:** Windows, VS Code, Dart/Shelf e MySQL.
