@@ -1,3 +1,5 @@
+import '/backend/api_requests/missoes_api.dart';
+import '/backend/sessao_autenticacao.dart';
 import '/components/menu_item_widget.dart';
 import '/components/stat_pill_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -176,7 +178,10 @@ export 'page_perfil_model.dart';
 /// The screen should encourage continued learning while providing easy access
 /// to personal information and account management.
 class PagePerfilWidget extends StatefulWidget {
-  const PagePerfilWidget({super.key});
+  const PagePerfilWidget({super.key, this.api, this.sessao});
+
+  final MissoesApi? api;
+  final SessaoAutenticacao? sessao;
 
   static String routeName = 'PagePerfil';
   static String routePath = '/pagePerfil';
@@ -193,7 +198,19 @@ class _PagePerfilWidgetState extends State<PagePerfilWidget> {
   @override
   void initState() {
     super.initState();
-    _model = createModel(context, () => PagePerfilModel());
+    _model = createModel(
+      context,
+      () => PagePerfilModel(api: widget.api, sessao: widget.sessao),
+    );
+    _model.setOnUpdate(
+      updateOnChange: true,
+      onUpdate: () {
+        if (mounted) setState(() {});
+      },
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _model.carregarMissoes();
+    });
   }
 
   @override
@@ -289,10 +306,10 @@ class _PagePerfilWidgetState extends State<PagePerfilWidget> {
                                           color: Color(0xFFD8F276),
                                           shape: BoxShape.circle,
                                         ),
-                                        alignment:
-                                            const AlignmentDirectional(0.0, 0.0),
+                                        alignment: const AlignmentDirectional(
+                                            0.0, 0.0),
                                         child: Text(
-                                          'A',
+                                          _model.inicial,
                                           textAlign: TextAlign.center,
                                           maxLines: 1,
                                           style: FlutterFlowTheme.of(context)
@@ -332,7 +349,7 @@ class _PagePerfilWidgetState extends State<PagePerfilWidget> {
                                           textBaseline: TextBaseline.alphabetic,
                                           children: [
                                             Text(
-                                              'Alex',
+                                              _model.primeiroNome,
                                               style: FlutterFlowTheme.of(
                                                       context)
                                                   .titleLarge
@@ -347,7 +364,8 @@ class _PagePerfilWidgetState extends State<PagePerfilWidget> {
                                                               .titleLarge
                                                               .fontStyle,
                                                     ),
-                                                    color: const Color(0xFF222827),
+                                                    color:
+                                                        const Color(0xFF222827),
                                                     letterSpacing: 0.0,
                                                     fontWeight: FontWeight.bold,
                                                     fontStyle:
@@ -402,8 +420,9 @@ class _PagePerfilWidgetState extends State<PagePerfilWidget> {
                                                         9999.0),
                                               ),
                                               child: Padding(
-                                                padding: const EdgeInsetsDirectional
-                                                    .fromSTEB(
+                                                padding:
+                                                    const EdgeInsetsDirectional
+                                                        .fromSTEB(
                                                         12.0, 5.0, 12.0, 5.0),
                                                 child: Text(
                                                   'Nível 2',
@@ -451,14 +470,16 @@ class _PagePerfilWidgetState extends State<PagePerfilWidget> {
                                   child: wrapWithModel(
                                     model: _model.statPillModel1,
                                     updateCallback: () => safeSetState(() {}),
-                                    child: const StatPillWidget(
+                                    child: StatPillWidget(
                                       bgColor: Color(0xFFD8F276),
                                       icon: Icon(
                                         Icons.star_rounded,
                                         color: Color(0xFF222827),
                                         size: 20.0,
                                       ),
-                                      value: '120 XP',
+                                      value: _model.xpTotal == null
+                                          ? '— XP'
+                                          : '${_model.xpTotal} XP',
                                       label: 'Experiência',
                                     ),
                                   ),
@@ -468,14 +489,16 @@ class _PagePerfilWidgetState extends State<PagePerfilWidget> {
                                   child: wrapWithModel(
                                     model: _model.statPillModel2,
                                     updateCallback: () => safeSetState(() {}),
-                                    child: const StatPillWidget(
+                                    child: StatPillWidget(
                                       bgColor: Color(0xFFE4F2D7),
                                       icon: Icon(
                                         Icons.flag_rounded,
                                         color: Color(0xFF222827),
                                         size: 20.0,
                                       ),
-                                      value: '1',
+                                      value: _model.missoesConcluidas == null
+                                          ? '—'
+                                          : '${_model.missoesConcluidas}',
                                       label: 'Missões',
                                     ),
                                   ),
@@ -534,8 +557,8 @@ class _PagePerfilWidgetState extends State<PagePerfilWidget> {
                                                                   .titleMedium
                                                                   .fontStyle,
                                                         ),
-                                                        color:
-                                                            const Color(0xFF222827),
+                                                        color: const Color(
+                                                            0xFF222827),
                                                         letterSpacing: 0.0,
                                                         fontWeight:
                                                             FontWeight.bold,
@@ -583,7 +606,8 @@ class _PagePerfilWidgetState extends State<PagePerfilWidget> {
                                                         lineHeight: 1.4,
                                                       ),
                                                 ),
-                                              ].divide(const SizedBox(height: 4.0)),
+                                              ].divide(
+                                                  const SizedBox(height: 4.0)),
                                             ),
                                           ),
                                         ],
@@ -604,33 +628,37 @@ class _PagePerfilWidgetState extends State<PagePerfilWidget> {
                                             children: [
                                               Text(
                                                 'Unidade 1',
-                                                style: FlutterFlowTheme.of(
-                                                        context)
-                                                    .labelLarge
-                                                    .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelLarge
-                                                                .fontStyle,
-                                                      ),
-                                                      color: const Color(0xFF10544F),
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelLarge
-                                                              .fontStyle,
-                                                      lineHeight: 1.4,
-                                                    ),
+                                                style:
+                                                    FlutterFlowTheme.of(context)
+                                                        .labelLarge
+                                                        .override(
+                                                          font:
+                                                              GoogleFonts.inter(
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                            fontStyle:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelLarge
+                                                                    .fontStyle,
+                                                          ),
+                                                          color: const Color(
+                                                              0xFF10544F),
+                                                          letterSpacing: 0.0,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelLarge
+                                                                  .fontStyle,
+                                                          lineHeight: 1.4,
+                                                        ),
                                               ),
                                               Text(
-                                                '1 de 3 missões',
+                                                _model.missoesConcluidas == null
+                                                    ? '— de 3 missões'
+                                                    : '${_model.missoesConcluidas} de 3 missões',
                                                 style: FlutterFlowTheme.of(
                                                         context)
                                                     .labelSmall
@@ -668,15 +696,18 @@ class _PagePerfilWidgetState extends State<PagePerfilWidget> {
                                             ],
                                           ),
                                           LinearPercentIndicator(
-                                            percent: 0.33,
+                                            percent:
+                                                _model.progressoMissoes ?? 0,
                                             lineHeight: 8.0,
                                             animation: true,
                                             animateFromLastPercent: true,
-                                            progressColor: const Color(0xFF10544F),
+                                            progressColor:
+                                                const Color(0xFF10544F),
                                             backgroundColor:
                                                 FlutterFlowTheme.of(context)
                                                     .alternate,
-                                            barRadius: const Radius.circular(9999.0),
+                                            barRadius:
+                                                const Radius.circular(9999.0),
                                             padding: EdgeInsets.zero,
                                           ),
                                         ].divide(const SizedBox(height: 4.0)),
@@ -801,8 +832,8 @@ class _PagePerfilWidgetState extends State<PagePerfilWidget> {
                                                                     .titleSmall
                                                                     .fontStyle,
                                                           ),
-                                                          color:
-                                                              const Color(0xFF10544F),
+                                                          color: const Color(
+                                                              0xFF10544F),
                                                           letterSpacing: 0.0,
                                                           fontWeight:
                                                               FontWeight.bold,
@@ -815,38 +846,41 @@ class _PagePerfilWidgetState extends State<PagePerfilWidget> {
                                               ),
                                               Text(
                                                 'Acompanhe suas metas e economias.',
-                                                style: FlutterFlowTheme.of(
-                                                        context)
-                                                    .bodySmall
-                                                    .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodySmall
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodySmall
-                                                                .fontStyle,
-                                                      ),
-                                                      color: const Color(0xFF10544F),
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontStyle,
-                                                      lineHeight: 1.4,
-                                                    ),
+                                                style:
+                                                    FlutterFlowTheme.of(context)
+                                                        .bodySmall
+                                                        .override(
+                                                          font:
+                                                              GoogleFonts.inter(
+                                                            fontWeight:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodySmall
+                                                                    .fontWeight,
+                                                            fontStyle:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodySmall
+                                                                    .fontStyle,
+                                                          ),
+                                                          color: const Color(
+                                                              0xFF10544F),
+                                                          letterSpacing: 0.0,
+                                                          fontWeight:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .bodySmall
+                                                                  .fontWeight,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .bodySmall
+                                                                  .fontStyle,
+                                                          lineHeight: 1.4,
+                                                        ),
                                               ),
-                                            ].divide(const SizedBox(height: 4.0)),
+                                            ].divide(
+                                                const SizedBox(height: 4.0)),
                                           ),
                                         ),
                                         const Icon(
@@ -954,8 +988,8 @@ class _PagePerfilWidgetState extends State<PagePerfilWidget> {
                       color: FlutterFlowTheme.of(context).secondaryBackground,
                     ),
                     child: Padding(
-                      padding:
-                          const EdgeInsetsDirectional.fromSTEB(8.0, 8.0, 8.0, 8.0),
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                          8.0, 8.0, 8.0, 8.0),
                       child: Row(
                         mainAxisSize: MainAxisSize.max,
                         mainAxisAlignment:

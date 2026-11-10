@@ -203,9 +203,11 @@ class PageLicaoWidget extends StatefulWidget {
   const PageLicaoWidget({
     super.key,
     this.missaoId,
-  });
+    bool? concluida,
+  }) : concluida = concluida ?? false;
 
   final String? missaoId;
+  final bool concluida;
 
   static String routeName = 'PageLicao';
   static String routePath = '/pageLicao';
@@ -218,6 +220,14 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
   late PageLicaoModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
+
+  bool get _missao3 => widget.missaoId == 'missao3';
+
+  int get _etapa => switch (widget.missaoId) {
+        'missao2' => 2,
+        'missao3' => 3,
+        _ => 1,
+      };
 
   @override
   void initState() {
@@ -252,8 +262,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
               Container(
                 decoration: const BoxDecoration(),
                 child: Padding(
-                  padding:
-                      const EdgeInsetsDirectional.fromSTEB(20.0, 12.0, 20.0, 8.0),
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                      20.0, 12.0, 20.0, 8.0),
                   child: Row(
                     mainAxisSize: MainAxisSize.max,
                     mainAxisAlignment: (FFMainAxisAlignment.start).flutterValue,
@@ -300,7 +310,7 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                         ),
                       ),
                       Text(
-                        '1 de 3',
+                        '$_etapa de 3',
                         style:
                             FlutterFlowTheme.of(context).labelMedium.override(
                                   font: GoogleFonts.inter(
@@ -326,7 +336,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 12.0),
+                padding:
+                    const EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 12.0),
                 child: Container(
                   child: Row(
                     mainAxisSize: MainAxisSize.max,
@@ -335,26 +346,30 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                         (FFCrossAxisAlignment.center).flutterValue,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      Container(
-                        width: 105.0,
+                      Expanded(
+                        flex: _etapa,
+                        child: Container(
+                          key: const ValueKey('progresso-licao'),
                         height: 6.0,
                         decoration: BoxDecoration(
                           color: FlutterFlowTheme.of(context).primary,
                           borderRadius: BorderRadius.circular(9999.0),
                           shape: BoxShape.rectangle,
                         ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: Container(
-                          height: 6.0,
-                          decoration: BoxDecoration(
-                            color: const Color(0x1A11524D),
-                            borderRadius: BorderRadius.circular(9999.0),
-                            shape: BoxShape.rectangle,
-                          ),
                         ),
                       ),
+                      if (_etapa < 3)
+                        Expanded(
+                          flex: 3 - _etapa,
+                          child: Container(
+                            height: 6.0,
+                            decoration: BoxDecoration(
+                              color: const Color(0x1A11524D),
+                              borderRadius: BorderRadius.circular(9999.0),
+                              shape: BoxShape.rectangle,
+                            ),
+                          ),
+                        ),
                     ].divide(const SizedBox(width: 0.0)),
                   ),
                 ),
@@ -425,7 +440,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                             .labelSmall
                                                             .fontStyle,
                                                   ),
-                                                  color: const Color(0xFF10544F),
+                                                  color:
+                                                      const Color(0xFF10544F),
                                                   letterSpacing: 0.0,
                                                   fontWeight: FontWeight.bold,
                                                   fontStyle:
@@ -522,7 +538,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                             .titleSmall
                                                             .fontStyle,
                                                   ),
-                                                  color: const Color(0xFF10544F),
+                                                  color:
+                                                      const Color(0xFF10544F),
                                                   letterSpacing: 0.0,
                                                   fontWeight: FontWeight.bold,
                                                   fontStyle:
@@ -549,7 +566,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                             .bodyMedium
                                                             .fontStyle,
                                                   ),
-                                                  color: const Color(0xFF222827),
+                                                  color:
+                                                      const Color(0xFF222827),
                                                   letterSpacing: 0.0,
                                                   fontWeight:
                                                       FlutterFlowTheme.of(
@@ -572,7 +590,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                               shape: BoxShape.rectangle,
                                             ),
                                             child: Padding(
-                                              padding: const EdgeInsets.all(16.0),
+                                              padding:
+                                                  const EdgeInsets.all(16.0),
                                               child: Column(
                                                 mainAxisSize: MainAxisSize.min,
                                                 mainAxisAlignment:
@@ -601,8 +620,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                                     .titleMedium
                                                                     .fontStyle,
                                                           ),
-                                                          color:
-                                                              const Color(0xFF10544F),
+                                                          color: const Color(
+                                                              0xFF10544F),
                                                           letterSpacing: 0.0,
                                                           fontWeight:
                                                               FontWeight.bold,
@@ -630,8 +649,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                                     .titleMedium
                                                                     .fontStyle,
                                                           ),
-                                                          color:
-                                                              const Color(0xFF10544F),
+                                                          color: const Color(
+                                                              0xFF10544F),
                                                           letterSpacing: 0.0,
                                                           fontWeight:
                                                               FontWeight.bold,
@@ -643,7 +662,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                           lineHeight: 1.4,
                                                         ),
                                                   ),
-                                                ].divide(const SizedBox(height: 8.0)),
+                                                ].divide(const SizedBox(
+                                                    height: 8.0)),
                                               ),
                                             ),
                                           ),
@@ -702,7 +722,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                 shape: BoxShape.rectangle,
                                               ),
                                               child: Padding(
-                                                padding: const EdgeInsets.all(16.0),
+                                                padding:
+                                                    const EdgeInsets.all(16.0),
                                                 child: Column(
                                                   mainAxisSize:
                                                       MainAxisSize.min,
@@ -812,8 +833,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                                     .fontStyle,
                                                               ),
                                                     ),
-                                                  ].divide(
-                                                      const SizedBox(height: 4.0)),
+                                                  ].divide(const SizedBox(
+                                                      height: 4.0)),
                                                 ),
                                               ),
                                             ),
@@ -828,7 +849,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                 shape: BoxShape.rectangle,
                                               ),
                                               child: Padding(
-                                                padding: const EdgeInsets.all(16.0),
+                                                padding:
+                                                    const EdgeInsets.all(16.0),
                                                 child: Column(
                                                   mainAxisSize:
                                                       MainAxisSize.min,
@@ -938,8 +960,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                                     .fontStyle,
                                                               ),
                                                     ),
-                                                  ].divide(
-                                                      const SizedBox(height: 4.0)),
+                                                  ].divide(const SizedBox(
+                                                      height: 4.0)),
                                                 ),
                                               ),
                                             ),
@@ -980,7 +1002,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                             .titleSmall
                                                             .fontStyle,
                                                   ),
-                                                  color: const Color(0xFF10544F),
+                                                  color:
+                                                      const Color(0xFF10544F),
                                                   letterSpacing: 0.0,
                                                   fontWeight: FontWeight.bold,
                                                   fontStyle:
@@ -1007,7 +1030,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                             .bodyMedium
                                                             .fontStyle,
                                                   ),
-                                                  color: const Color(0xFF222827),
+                                                  color:
+                                                      const Color(0xFF222827),
                                                   letterSpacing: 0.0,
                                                   fontWeight:
                                                       FlutterFlowTheme.of(
@@ -1037,8 +1061,9 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                       ),
                                     ),
                                     child: Padding(
-                                      padding: const EdgeInsetsDirectional.fromSTEB(
-                                          24.0, 16.0, 24.0, 16.0),
+                                      padding:
+                                          const EdgeInsetsDirectional.fromSTEB(
+                                              24.0, 16.0, 24.0, 16.0),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.max,
                                         mainAxisAlignment:
@@ -1082,8 +1107,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                                   .labelLarge
                                                                   .fontStyle,
                                                         ),
-                                                        color:
-                                                            const Color(0xFF10544F),
+                                                        color: const Color(
+                                                            0xFF10544F),
                                                         letterSpacing: 0.0,
                                                         fontWeight:
                                                             FontWeight.bold,
@@ -1113,8 +1138,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                                   .bodySmall
                                                                   .fontStyle,
                                                         ),
-                                                        color:
-                                                            const Color(0xFF222827),
+                                                        color: const Color(
+                                                            0xFF222827),
                                                         letterSpacing: 0.0,
                                                         fontWeight:
                                                             FlutterFlowTheme.of(
@@ -1129,24 +1154,49 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                         lineHeight: 1.4,
                                                       ),
                                                 ),
-                                              ].divide(const SizedBox(height: 4.0)),
+                                              ].divide(
+                                                  const SizedBox(height: 4.0)),
                                             ),
                                           ),
                                         ].divide(const SizedBox(width: 16.0)),
                                       ),
                                     ),
                                   ),
-                                  FFButtonWidget(
+                                  if (!widget.concluida)
+                                    FFButtonWidget(
                                     onPressed: () async {
-                                      context.pushNamed(
-                                          PageMissoesWidget.routeName);
+                                      final concluiu =
+                                          await context.pushNamed<bool>(
+                                        PageDesafiosWidget.routeName,
+                                        queryParameters: {
+                                          'missaoId': serializeParam(
+                                            widget.missaoId,
+                                            ParamType.String,
+                                          ),
+                                        }.withoutNulls,
+                                        extra: <String, dynamic>{
+                                          '__transition_info__':
+                                              const TransitionInfo(
+                                            hasTransition: true,
+                                            transitionType:
+                                                PageTransitionType.rightToLeft,
+                                            duration:
+                                                Duration(milliseconds: 300),
+                                          ),
+                                        },
+                                      );
+                                      if (!context.mounted || concluiu != true) {
+                                        return;
+                                      }
+                                      context.pop(true);
                                     },
-                                    text: 'Voltar às missões',
+                                    text: 'Ir para o desafio',
                                     options: FFButtonOptions(
                                       width: double.infinity,
                                       height: 50.0,
-                                      padding: const EdgeInsetsDirectional.fromSTEB(
-                                          0.0, 0.0, 0.0, 0.0),
+                                      padding:
+                                          const EdgeInsetsDirectional.fromSTEB(
+                                              0.0, 0.0, 0.0, 0.0),
                                       iconPadding:
                                           const EdgeInsetsDirectional.fromSTEB(
                                               0.0, 0.0, 0.0, 0.0),
@@ -1197,7 +1247,9 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                             ),
                                           ),
                                           Text(
-                                            'ENTRADAS E SAÍDAS',
+                                            _missao3
+                                                ? 'DESEJOS E NECESSIDADES'
+                                                : 'ENTRADAS E SAÍDAS',
                                             style: FlutterFlowTheme.of(context)
                                                 .labelSmall
                                                 .override(
@@ -1209,7 +1261,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                             .labelSmall
                                                             .fontStyle,
                                                   ),
-                                                  color: const Color(0xFF10544F),
+                                                  color:
+                                                      const Color(0xFF10544F),
                                                   letterSpacing: 0.0,
                                                   fontWeight: FontWeight.bold,
                                                   fontStyle:
@@ -1223,7 +1276,9 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                         ].divide(const SizedBox(width: 8.0)),
                                       ),
                                       Text(
-                                        'Saldo do mês',
+                                        _missao3
+                                            ? 'Desejos e necessidades'
+                                            : 'Saldo do mês',
                                         style: FlutterFlowTheme.of(context)
                                             .headlineMedium
                                             .override(
@@ -1245,7 +1300,9 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                             ),
                                       ),
                                       Text(
-                                        'Aprenda a descobrir quanto sobra do seu dinheiro no final do mês.',
+                                        _missao3
+                                            ? 'Aprenda a diferenciar desejos de necessidades antes de comprar.'
+                                            : 'Aprenda a descobrir quanto sobra do seu dinheiro no final do mês.',
                                         style: FlutterFlowTheme.of(context)
                                             .bodyMedium
                                             .override(
@@ -1285,15 +1342,17 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                       padding: const EdgeInsets.all(12.0),
                                       child: Container(
                                         child: Container(
-                                          alignment:
-                                              const AlignmentDirectional(0.0, 0.0),
+                                          alignment: const AlignmentDirectional(
+                                              0.0, 0.0),
                                           child: Stack(
                                             alignment:
-                                                const AlignmentDirectional(0.0, 0.0),
+                                                const AlignmentDirectional(
+                                                    0.0, 0.0),
                                             children: [
                                               Align(
-                                                alignment: const AlignmentDirectional(
-                                                    0.0, 0.0),
+                                                alignment:
+                                                    const AlignmentDirectional(
+                                                        0.0, 0.0),
                                                 child: Container(
                                                   child: Row(
                                                     mainAxisSize:
@@ -1314,8 +1373,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                         height: 54.0,
                                                         decoration:
                                                             BoxDecoration(
-                                                          color:
-                                                              const Color(0xFFD8F276),
+                                                          color: const Color(
+                                                              0xFFD8F276),
                                                           borderRadius:
                                                               BorderRadius
                                                                   .circular(
@@ -1346,8 +1405,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                         height: 76.0,
                                                         decoration:
                                                             BoxDecoration(
-                                                          color:
-                                                              const Color(0x33FFFFFF),
+                                                          color: const Color(
+                                                              0x33FFFFFF),
                                                           borderRadius:
                                                               BorderRadius
                                                                   .circular(
@@ -1378,8 +1437,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                         height: 68.0,
                                                         decoration:
                                                             BoxDecoration(
-                                                          color:
-                                                              const Color(0x33D8F276),
+                                                          color: const Color(
+                                                              0x33D8F276),
                                                           borderRadius:
                                                               BorderRadius
                                                                   .circular(
@@ -1397,8 +1456,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                           size: 56.0,
                                                         ),
                                                       ),
-                                                    ].divide(
-                                                        const SizedBox(width: 6.0)),
+                                                    ].divide(const SizedBox(
+                                                        width: 6.0)),
                                                   ),
                                                 ),
                                               ),
@@ -1415,7 +1474,9 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                         CrossAxisAlignment.stretch,
                                     children: [
                                       Text(
-                                        'Veja um exemplo',
+                                        _missao3
+                                            ? 'Veja um exemplo de escolha'
+                                            : 'Veja um exemplo',
                                         style: FlutterFlowTheme.of(context)
                                             .titleSmall
                                             .override(
@@ -1452,7 +1513,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                 shape: BoxShape.rectangle,
                                               ),
                                               child: Padding(
-                                                padding: const EdgeInsets.all(16.0),
+                                                padding:
+                                                    const EdgeInsets.all(16.0),
                                                 child: Container(
                                                   child: Column(
                                                     mainAxisSize:
@@ -1471,7 +1533,9 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                         size: 20.0,
                                                       ),
                                                       Text(
-                                                        'Entradas',
+                                                        _missao3
+                                                            ? 'Necessidade'
+                                                            : 'Entradas',
                                                         style: FlutterFlowTheme
                                                                 .of(context)
                                                             .labelSmall
@@ -1535,8 +1599,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                               lineHeight: 1.4,
                                                             ),
                                                       ),
-                                                    ].divide(
-                                                        const SizedBox(height: 4.0)),
+                                                    ].divide(const SizedBox(
+                                                        height: 4.0)),
                                                   ),
                                                 ),
                                               ),
@@ -1552,7 +1616,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                 shape: BoxShape.rectangle,
                                               ),
                                               child: Padding(
-                                                padding: const EdgeInsets.all(16.0),
+                                                padding:
+                                                    const EdgeInsets.all(16.0),
                                                 child: Container(
                                                   child: Column(
                                                     mainAxisSize:
@@ -1571,7 +1636,9 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                         size: 20.0,
                                                       ),
                                                       Text(
-                                                        'Saídas',
+                                                        _missao3
+                                                            ? 'Desejo'
+                                                            : 'Saídas',
                                                         style: FlutterFlowTheme
                                                                 .of(context)
                                                             .labelSmall
@@ -1605,7 +1672,9 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                             ),
                                                       ),
                                                       Text(
-                                                        '− R\$ 900',
+                                                        _missao3
+                                                            ? 'Compra opcional'
+                                                            : '− R\$ 900',
                                                         style: FlutterFlowTheme
                                                                 .of(context)
                                                             .titleMedium
@@ -1635,8 +1704,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                               lineHeight: 1.4,
                                                             ),
                                                       ),
-                                                    ].divide(
-                                                        const SizedBox(height: 4.0)),
+                                                    ].divide(const SizedBox(
+                                                        height: 4.0)),
                                                   ),
                                                 ),
                                               ),
@@ -1670,7 +1739,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                   width: 44.0,
                                                   height: 44.0,
                                                   decoration: BoxDecoration(
-                                                    color: const Color(0x33D8F276),
+                                                    color:
+                                                        const Color(0x33D8F276),
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                             9999.0),
@@ -1697,7 +1767,9 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                             .start,
                                                     children: [
                                                       Text(
-                                                        'Saldo final',
+                                                        _missao3
+                                                            ? 'Decisão'
+                                                            : 'Saldo final',
                                                         style: FlutterFlowTheme
                                                                 .of(context)
                                                             .labelSmall
@@ -1731,7 +1803,9 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                             ),
                                                       ),
                                                       Text(
-                                                        'R\$ 300',
+                                                        _missao3
+                                                            ? 'Desejo'
+                                                            : 'R\$ 300',
                                                         style:
                                                             FlutterFlowTheme.of(
                                                                     context)
@@ -1761,7 +1835,9 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                                 ),
                                                       ),
                                                       Text(
-                                                        'Isso significa que sobraram R\$ 300 depois dos gastos.',
+                                                        _missao3
+                                                            ? 'Um videogame novo é um desejo, não uma necessidade básica.'
+                                                            : 'Isso significa que sobraram R\$ 300 depois dos gastos.',
                                                         style: FlutterFlowTheme
                                                                 .of(context)
                                                             .bodySmall
@@ -1794,11 +1870,12 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                               lineHeight: 1.4,
                                                             ),
                                                       ),
-                                                    ].divide(
-                                                        const SizedBox(height: 4.0)),
+                                                    ].divide(const SizedBox(
+                                                        height: 4.0)),
                                                   ),
                                                 ),
-                                              ].divide(const SizedBox(width: 16.0)),
+                                              ].divide(
+                                                  const SizedBox(width: 16.0)),
                                             ),
                                           ),
                                         ),
@@ -1816,8 +1893,9 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                       ),
                                     ),
                                     child: Padding(
-                                      padding: const EdgeInsetsDirectional.fromSTEB(
-                                          24.0, 16.0, 24.0, 16.0),
+                                      padding:
+                                          const EdgeInsetsDirectional.fromSTEB(
+                                              24.0, 16.0, 24.0, 16.0),
                                       child: Container(
                                         child: Row(
                                           mainAxisSize: MainAxisSize.max,
@@ -1856,8 +1934,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                                     .labelLarge
                                                                     .fontStyle,
                                                           ),
-                                                          color:
-                                                              const Color(0xFF10544F),
+                                                          color: const Color(
+                                                              0xFF10544F),
                                                           letterSpacing: 0.0,
                                                           fontWeight:
                                                               FontWeight.bold,
@@ -1888,8 +1966,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                                     .bodySmall
                                                                     .fontStyle,
                                                           ),
-                                                          color:
-                                                              const Color(0xFF222827),
+                                                          color: const Color(
+                                                              0xFF222827),
                                                           letterSpacing: 0.0,
                                                           fontWeight:
                                                               FlutterFlowTheme.of(
@@ -1904,7 +1982,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                                           lineHeight: 1.4,
                                                         ),
                                                   ),
-                                                ].divide(const SizedBox(height: 4.0)),
+                                                ].divide(const SizedBox(
+                                                    height: 4.0)),
                                               ),
                                             ),
                                           ].divide(const SizedBox(width: 16.0)),
@@ -1912,9 +1991,11 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                       ),
                                     ),
                                   ),
-                                  FFButtonWidget(
+                                  if (!widget.concluida)
+                                    FFButtonWidget(
                                     onPressed: () async {
-                                      context.pushNamed(
+                                      final concluiu =
+                                          await context.pushNamed<bool>(
                                         PageDesafiosWidget.routeName,
                                         queryParameters: {
                                           'missaoId': serializeParam(
@@ -1923,7 +2004,8 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                           ),
                                         }.withoutNulls,
                                         extra: <String, dynamic>{
-                                          '__transition_info__': const TransitionInfo(
+                                          '__transition_info__':
+                                              const TransitionInfo(
                                             hasTransition: true,
                                             transitionType:
                                                 PageTransitionType.rightToLeft,
@@ -1932,13 +2014,18 @@ class _PageLicaoWidgetState extends State<PageLicaoWidget> {
                                           ),
                                         },
                                       );
+                                      if (!context.mounted || concluiu != true) {
+                                        return;
+                                      }
+                                      context.pop(true);
                                     },
                                     text: 'Ir para o desafio',
                                     options: FFButtonOptions(
                                       width: double.infinity,
                                       height: 50.0,
-                                      padding: const EdgeInsetsDirectional.fromSTEB(
-                                          0.0, 0.0, 0.0, 0.0),
+                                      padding:
+                                          const EdgeInsetsDirectional.fromSTEB(
+                                              0.0, 0.0, 0.0, 0.0),
                                       iconPadding:
                                           const EdgeInsetsDirectional.fromSTEB(
                                               0.0, 0.0, 0.0, 0.0),

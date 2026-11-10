@@ -98,6 +98,10 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
               'missaoId',
               ParamType.String,
             ),
+            concluida: params.getParam(
+              'concluida',
+              ParamType.bool,
+            ),
           ),
         ),
         FFRoute(

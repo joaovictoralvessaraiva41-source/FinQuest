@@ -1,5 +1,6 @@
 import '/backend/api_requests/api_calls.dart';
 import '/backend/api_requests/metas_api.dart';
+import '/backend/api_requests/missoes_api.dart';
 import '/backend/sessao_autenticacao.dart';
 import '/components/button_widget.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -8,15 +9,25 @@ import 'page_home_widget.dart' show PageHomeWidget;
 import 'package:flutter/material.dart';
 
 class PageHomeModel extends FlutterFlowModel<PageHomeWidget> {
-  PageHomeModel({SessaoAutenticacao? sessao, MetasApi? api})
-      : _sessao = sessao ?? SessaoAutenticacao.instance,
-        _api = api ?? MetasApi(sessao: sessao) {
+  PageHomeModel({
+    SessaoAutenticacao? sessao,
+    MetasApi? api,
+    MissoesApi? missoesApi,
+  })  : _sessao = sessao ?? SessaoAutenticacao.instance,
+        _api = api ?? MetasApi(sessao: sessao),
+        _missoesApi = missoesApi ?? MissoesApi(sessao: sessao) {
     _sessao.addListener(_mudouSessao);
   }
 
   final SessaoAutenticacao _sessao;
   final MetasApi _api;
+  final MissoesApi _missoesApi;
   String resumoCofrinho = 'Carregando suas metas...';
+  int? xpTotal;
+  int? missoesConcluidas;
+  double? progressoMissoes;
+  bool get todasMissoesConcluidas =>
+      progressoMissoes == 1 && (missoesConcluidas ?? 0) > 0;
   int _consulta = 0;
   bool _encerrado = false;
 
@@ -30,8 +41,128 @@ class PageHomeModel extends FlutterFlowModel<PageHomeWidget> {
 
   String get saudacao => primeiroNome.isEmpty ? 'Oi.' : 'Oi, $primeiroNome.';
 
+  Future<void> carregarDadosExternos({
+    Future<ApiCallResponse> Function()? dolar,
+    Future<ApiCallResponse> Function()? euro,
+    Future<ApiCallResponse> Function()? noticias,
+    Duration prazo = const Duration(seconds: 15),
+  }) async {
+    if (_encerrado) return;
+    await Future.wait([
+      _carregarCotacao(dolar ?? GetDolarQuoteCall.call, false, prazo),
+      _carregarCotacao(euro ?? GetEuroQuoteCall.call, true, prazo),
+      _carregarNoticias(noticias ?? GetFinancialNewsCall.call, prazo),
+    ]);
+  }
+
+  Future<void> _carregarCotacao(
+    Future<ApiCallResponse> Function() consultar,
+    bool euro,
+    Duration prazo,
+  ) async {
+    ApiCallResponse? resposta;
+    double? cotacao;
+    try {
+      resposta = await consultar().timeout(prazo);
+      final corpo = resposta.jsonBody;
+      final valor = corpo is Map ? corpo['rate'] : null;
+      if (resposta.succeeded && valor is num && valor.isFinite && valor > 0) {
+        final convertido = valor.toDouble();
+        if (convertido.isFinite) cotacao = convertido;
+      }
+    } catch (_) {
+      // Falhas de transporte, conteúdo ou timeout usam o estado já existente.
+    }
+    if (_encerrado) return;
+    if (euro) {
+      getEuroQuoteDslRes0 = resposta;
+      cotacaoEuro = cotacao;
+      falhaEuro = cotacao == null;
+      carregandoEuro = false;
+    } else {
+      getDolarQuoteDslRes0 = resposta;
+      cotacaoDolar = cotacao;
+      falhaDolar = cotacao == null;
+      carregandoDolar = false;
+    }
+    onUpdate();
+  }
+
+  Future<void> _carregarNoticias(
+    Future<ApiCallResponse> Function() consultar,
+    Duration prazo,
+  ) async {
+    ApiCallResponse? resposta;
+    String titulo = '', link = '', descricao = '', fonte = '';
+    try {
+      resposta = await consultar().timeout(prazo);
+      final corpo = resposta.jsonBody;
+      final artigos = corpo is Map ? corpo['articles'] : null;
+      final artigo = artigos is List && artigos.isNotEmpty ? artigos.first : null;
+      if (resposta.succeeded && artigo is Map) {
+        final tituloRecebido = _textoExterno(artigo['title']);
+        final linkRecebido = _textoExterno(artigo['url']);
+        final endereco = Uri.tryParse(linkRecebido);
+        if (tituloRecebido.isNotEmpty &&
+            endereco != null &&
+            endereco.scheme == 'https' &&
+            endereco.host.isNotEmpty &&
+            endereco.userInfo.isEmpty) {
+          titulo = tituloRecebido;
+          link = linkRecebido;
+          descricao = _textoExterno(artigo['description']);
+          final origem = artigo['source'];
+          fonte = origem is Map ? _textoExterno(origem['name']) : '';
+        }
+      }
+    } catch (_) {
+      // A notícia indisponível não interfere nas cotações ou no restante da Home.
+    }
+    if (_encerrado) return;
+    getFinancialNewsDslRes0 = resposta;
+    tituloNoticia = titulo;
+    linkNoticia = link;
+    descricaoNoticia = descricao;
+    fonteNoticia = fonte;
+    noticiaDisponivel = titulo.isNotEmpty && link.isNotEmpty;
+    onUpdate();
+  }
+
+  String _textoExterno(Object? valor) => valor is String ? valor.trim() : '';
+
   void _mudouSessao() {
     carregarMetas();
+    carregarMissoes();
+  }
+
+  Future<void> carregarMissoes() async {
+    if (_encerrado) return;
+    if (!_sessao.autenticada) {
+      xpTotal = null;
+      missoesConcluidas = null;
+      progressoMissoes = null;
+      onUpdate();
+      return;
+    }
+    try {
+      final missoes = await _missoesApi.listar();
+      if (_encerrado || !_sessao.autenticada) return;
+      xpTotal = 0;
+      missoesConcluidas = 0;
+      for (final missao in missoes) {
+        if (missao.concluida) {
+          missoesConcluidas = missoesConcluidas! + 1;
+          xpTotal = xpTotal! + missao.pontosObtidos;
+        }
+      }
+      progressoMissoes =
+          missoes.isEmpty ? 0 : missoesConcluidas! / missoes.length;
+    } catch (_) {
+      xpTotal = null;
+      missoesConcluidas = null;
+      progressoMissoes = null;
+    }
+    onUpdate();
   }
 
   Future<void> carregarMetas() async {

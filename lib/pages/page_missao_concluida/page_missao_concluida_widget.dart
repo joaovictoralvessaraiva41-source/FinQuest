@@ -1,7 +1,8 @@
+import '/backend/api_requests/missoes_api.dart';
+import '/backend/sessao_autenticacao.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import '/index.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -132,9 +133,13 @@ class PageMissaoConcluidaWidget extends StatefulWidget {
   const PageMissaoConcluidaWidget({
     super.key,
     String? missaoId,
+    this.api,
+    this.sessao,
   }) : missaoId = missaoId ?? 'missao2';
 
   final String missaoId;
+  final MissoesApi? api;
+  final SessaoAutenticacao? sessao;
 
   static String routeName = 'PageMissaoConcluida';
   static String routePath = '/pageMissaoConcluida';
@@ -148,11 +153,32 @@ class _PageMissaoConcluidaWidgetState extends State<PageMissaoConcluidaWidget> {
   late PageMissaoConcluidaModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
+  int? _pontosObtidos;
+  String? _tituloMissao;
 
   @override
   void initState() {
     super.initState();
     _model = createModel(context, () => PageMissaoConcluidaModel());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _carregarResultado();
+    });
+  }
+
+  Future<void> _carregarResultado() async {
+    try {
+      final api = widget.api ??
+          MissoesApi(sessao: widget.sessao ?? SessaoAutenticacao.instance);
+      final missoes = await api.listar();
+      final missao = missoes.where((item) => item.codigo == widget.missaoId);
+      if (!mounted || missao.isEmpty) return;
+      setState(() {
+        _pontosObtidos = missao.first.pontosObtidos;
+        _tituloMissao = missao.first.titulo;
+      });
+    } on Object {
+      // A tela continua neutra quando não consegue confirmar o resultado.
+    }
   }
 
   @override
@@ -206,7 +232,8 @@ class _PageMissaoConcluidaWidgetState extends State<PageMissaoConcluidaWidget> {
                                     opacity: 0.8,
                                     child: Transform.rotate(
                                       angle: 15.0 * (math.pi / 180),
-                                      alignment: const AlignmentDirectional(0.0, 0.0),
+                                      alignment:
+                                          const AlignmentDirectional(0.0, 0.0),
                                       child: Container(
                                         width: 96.0,
                                         height: 96.0,
@@ -220,7 +247,8 @@ class _PageMissaoConcluidaWidgetState extends State<PageMissaoConcluidaWidget> {
                                     ),
                                   ),
                                   Align(
-                                    alignment: const AlignmentDirectional(0.0, 0.0),
+                                    alignment:
+                                        const AlignmentDirectional(0.0, 0.0),
                                     child: Container(
                                       width: 68.0,
                                       height: 78.0,
@@ -229,7 +257,8 @@ class _PageMissaoConcluidaWidgetState extends State<PageMissaoConcluidaWidget> {
                                             .primary,
                                         shape: BoxShape.rectangle,
                                       ),
-                                      alignment: const AlignmentDirectional(0.0, 0.0),
+                                      alignment:
+                                          const AlignmentDirectional(0.0, 0.0),
                                       child: const Icon(
                                         Icons.check_rounded,
                                         color: Colors.white,
@@ -302,7 +331,9 @@ class _PageMissaoConcluidaWidgetState extends State<PageMissaoConcluidaWidget> {
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text(
-                                  '+20 XP',
+                                  _pontosObtidos == null
+                                      ? '— XP'
+                                      : '+$_pontosObtidos XP',
                                   textAlign: TextAlign.center,
                                   style: FlutterFlowTheme.of(context)
                                       .displaySmall
@@ -379,7 +410,8 @@ class _PageMissaoConcluidaWidgetState extends State<PageMissaoConcluidaWidget> {
                                             .primary,
                                         shape: BoxShape.circle,
                                       ),
-                                      alignment: const AlignmentDirectional(0.0, 0.0),
+                                      alignment:
+                                          const AlignmentDirectional(0.0, 0.0),
                                       child: const Icon(
                                         Icons.check_rounded,
                                         color: Colors.white,
@@ -394,7 +426,10 @@ class _PageMissaoConcluidaWidgetState extends State<PageMissaoConcluidaWidget> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'Seu saldo foi de R\$ 300.',
+                                          _tituloMissao ??
+                                              (widget.missaoId == 'missao3'
+                                                  ? 'Desejos e necessidades'
+                                                  : 'Missão concluída'),
                                           style: FlutterFlowTheme.of(context)
                                               .bodyMedium
                                               .override(
@@ -418,7 +453,11 @@ class _PageMissaoConcluidaWidgetState extends State<PageMissaoConcluidaWidget> {
                                               ),
                                         ),
                                         Text(
-                                          'R\$ 1.200 − R\$ 900 = R\$ 300',
+                                          widget.missaoId == 'missao3'
+                                              ? 'Você identificou um desejo.'
+                                              : widget.missaoId == 'missao1'
+                                                  ? 'R\$ 1.200 − R\$ 600 = R\$ 600'
+                                                  : 'R\$ 1.200 − R\$ 900 = R\$ 300',
                                           style: FlutterFlowTheme.of(context)
                                               .bodySmall
                                               .override(
@@ -462,27 +501,20 @@ class _PageMissaoConcluidaWidgetState extends State<PageMissaoConcluidaWidget> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 24.0),
+                padding:
+                    const EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 24.0),
                 child: FFButtonWidget(
                   onPressed: () async {
-                    context.goNamed(
-                      PageMissoesWidget.routeName,
-                      extra: <String, dynamic>{
-                        '__transition_info__': const TransitionInfo(
-                          hasTransition: true,
-                          transitionType: PageTransitionType.fade,
-                          duration: Duration(milliseconds: 300),
-                        ),
-                      },
-                    );
+                    context.pop(true);
                   },
                   text: 'Continuar',
                   options: FFButtonOptions(
                     width: double.infinity,
                     height: 50.0,
-                    padding: const EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 0.0),
-                    iconPadding:
-                        const EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 0.0),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                        0.0, 0.0, 0.0, 0.0),
+                    iconPadding: const EdgeInsetsDirectional.fromSTEB(
+                        0.0, 0.0, 0.0, 0.0),
                     color: FlutterFlowTheme.of(context).primary,
                     textStyle: const TextStyle(
                       color: Colors.white,

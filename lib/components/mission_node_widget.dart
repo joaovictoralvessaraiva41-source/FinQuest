@@ -14,12 +14,15 @@ class MissionNodeWidget extends StatefulWidget {
     Color? iconColor,
     String? label,
     bool? isLocked,
+    bool? concluida,
     String? statusText,
     String? missaoId,
+    this.aoConcluirMissao,
   })  : bgColor = bgColor ?? const Color(0xFFD8F276),
         iconColor = iconColor ?? const Color(0xFF10544F),
         label = label ?? 'Entradas e saídas',
         isLocked = isLocked ?? false,
+        concluida = concluida ?? false,
         statusText = statusText ?? '',
         missaoId = missaoId ?? 'missao2';
 
@@ -28,8 +31,10 @@ class MissionNodeWidget extends StatefulWidget {
   final Color iconColor;
   final String label;
   final bool isLocked;
+  final bool concluida;
   final String statusText;
   final String missaoId;
+  final Future<void> Function()? aoConcluirMissao;
 
   @override
   State<MissionNodeWidget> createState() => _MissionNodeWidgetState();
@@ -79,15 +84,20 @@ class _MissionNodeWidgetState extends State<MissionNodeWidget> {
             ),
           );
         } else {
-          context.pushNamed(
+          final concluiu = await context.pushNamed<bool>(
             PageLicaoWidget.routeName,
             queryParameters: {
               'missaoId': serializeParam(
                 widget.missaoId,
                 ParamType.String,
               ),
+              'concluida': serializeParam(
+                widget.concluida,
+                ParamType.bool,
+              ),
             }.withoutNulls,
           );
+          if (concluiu == true) await widget.aoConcluirMissao?.call();
         }
       },
       child: Row(

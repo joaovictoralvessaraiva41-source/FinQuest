@@ -169,7 +169,7 @@ class _SavingsConfirmationDialogWidgetState
             ),
             FFButtonWidget(
               onPressed: () async {
-                Navigator.pop(context);
+                Navigator.pop(context, true);
               },
               text: 'Continuar',
               options: FFButtonOptions(

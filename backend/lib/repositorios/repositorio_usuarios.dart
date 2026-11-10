@@ -9,7 +9,7 @@ abstract interface class RepositorioUsuarios {
   Future<Usuario> criar({
     required String nomeCompleto,
     required String enderecoEmail,
-    required String hashSenha,
+    required String senha,
   });
   Future<CredenciaisUsuario?> buscarPorEmail(String enderecoEmail);
   Future<Usuario?> buscarPorId(int identificador);
@@ -23,12 +23,12 @@ class RepositorioUsuariosMySql implements RepositorioUsuarios {
   Future<Usuario> criar({
     required String nomeCompleto,
     required String enderecoEmail,
-    required String hashSenha,
+    required String senha,
   }) async {
     try {
       final resultado = await _banco.executarInstrucaoPreparada(
-        'INSERT INTO usuarios (nome_completo, email, hash_senha) VALUES (?, ?, ?)',
-        [nomeCompleto, enderecoEmail, hashSenha],
+        'INSERT INTO usuarios (nome_completo, email, senha) VALUES (?, ?, ?)',
+        [nomeCompleto, enderecoEmail, senha],
       );
       final identificador = int.parse(
         resultado.identificadorInserido.toString(),
@@ -49,12 +49,12 @@ class RepositorioUsuariosMySql implements RepositorioUsuarios {
   @override
   Future<CredenciaisUsuario?> buscarPorEmail(String enderecoEmail) async {
     final resultado = await _banco.executarInstrucaoPreparada(
-      'SELECT id, nome_completo, email, hash_senha FROM usuarios WHERE email = ? LIMIT 1',
+      'SELECT id, nome_completo, email, senha FROM usuarios WHERE email = ? LIMIT 1',
       [enderecoEmail],
     );
     if (resultado.linhas.isEmpty) return null;
     final linha = resultado.linhas.first;
-    return CredenciaisUsuario(_mapearUsuario(linha), linha['hash_senha']!);
+    return CredenciaisUsuario(_mapearUsuario(linha), linha['senha']!);
   }
 
   @override

@@ -12,7 +12,6 @@ As versões resolvidas estão em `pubspec.lock`.
 - `shelf` e `shelf_router`: servidor e rotas HTTP.
 - `mysql_client_plus`: conexão e instruções SQL preparadas.
 - `dotenv`: leitura da configuração local.
-- `serverpod_argon2`: geração e verificação de hashes Argon2id.
 - `test`: testes automatizados.
 
 O backend não depende de Node.js, npm ou Docker.
@@ -82,13 +81,10 @@ O cliente envia `Authorization: Bearer TOKEN`; o servidor também verifica se o 
 Não é necessário configurar JWT ou chave de assinatura. Tokens JWT antigos não são aceitos.
 Não há endpoint de logout; sair no Flutter limpa o estado local.
 
-`GeradorHashSenhaArgon2` usa `Argon2.load()`, `hash()` e `verify()`
-de `serverpod_argon2`, mantendo o cálculo em `Isolate.run`.
-A política permanece Argon2id v19, memória de 19 MiB, duas iterações,
-paralelismo 1, sal de 16 bytes e hash de 32 bytes.
-O formato PHC tem 97 caracteres e cabe no `hash_senha VARCHAR(255)`.
-Hashes gerados pela implementação anterior foram verificados com senhas fictícias.
-Não há migração ou reescrita de hashes existentes.
+Nesta versão acadêmica local, com contas fictícias, a coluna `senha` armazena
+o valor informado no cadastro e o login o compara diretamente. Esse formato
+não é seguro para contas reais ou ambientes publicados; não use dados pessoais
+ou senhas reutilizadas neste banco.
 
 ## Rotas
 

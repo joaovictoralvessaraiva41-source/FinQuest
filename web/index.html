@@ -19,6 +19,13 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
 
+  <style>
+    /* Flutter supplies the visibility control for Login and Cadastro passwords. */
+    input.flt-text-editing[type="password"]::-ms-reveal {
+      display: none;
+    }
+  </style>
+
   <!-- iOS meta tags & icons -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -48,7 +55,6 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f1f4f8">
   <meta name="theme-color" media="(prefers-color-scheme: dark)"  content="#1d2428">
 
-  <link rel="manifest" href="manifest.json">
   
 </head>
 <body>

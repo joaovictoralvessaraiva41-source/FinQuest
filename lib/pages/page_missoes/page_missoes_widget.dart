@@ -1,3 +1,5 @@
+import '/backend/api_requests/missoes_api.dart';
+import '/backend/sessao_autenticacao.dart';
 import '/components/mission_node_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -133,7 +135,10 @@ export 'page_missoes_model.dart';
 /// mission statuses, a prominent action button, and consistent FinQuest
 /// branding.
 class PageMissoesWidget extends StatefulWidget {
-  const PageMissoesWidget({super.key});
+  const PageMissoesWidget({super.key, this.api, this.sessao});
+
+  final MissoesApi? api;
+  final SessaoAutenticacao? sessao;
 
   static String routeName = 'PageMissoes';
   static String routePath = '/pageMissoes';
@@ -150,14 +155,155 @@ class _PageMissoesWidgetState extends State<PageMissoesWidget> {
   @override
   void initState() {
     super.initState();
-    _model = createModel(context, () => PageMissoesModel());
+    _model = createModel(
+      context,
+      () => PageMissoesModel(api: widget.api, sessao: widget.sessao),
+    );
+    _model.controle.addListener(_atualizarTela);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _model.controle.carregar();
+    });
   }
 
   @override
   void dispose() {
+    _model.controle.removeListener(_atualizarTela);
     _model.dispose();
 
     super.dispose();
+  }
+
+  void _atualizarTela() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _abrirMissaoAtual() async {
+    final missao = _model.controle.missaoAtual;
+    if (missao == null) return;
+    final concluiu = await context.pushNamed<bool>(
+      PageLicaoWidget.routeName,
+      queryParameters: {
+        'missaoId': serializeParam(missao.codigo, ParamType.String),
+      }.withoutNulls,
+      extra: <String, dynamic>{
+        '__transition_info__': const TransitionInfo(
+          hasTransition: true,
+          transitionType: PageTransitionType.rightToLeft,
+          duration: Duration(milliseconds: 300),
+        ),
+      },
+    );
+    if (!mounted || concluiu != true) return;
+    await _model.controle.carregar(atualizar: true);
+  }
+
+  IconData _iconeNumero(int numero) => switch (numero) {
+        1 => Icons.looks_one_rounded,
+        2 => Icons.looks_two_rounded,
+        3 => Icons.looks_3_rounded,
+        _ => Icons.flag_rounded,
+      };
+
+  Widget _conector({required bool bloqueado}) => Opacity(
+        opacity: bloqueado ? 0.55 : 1.0,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(27.0, 0.0, 0.0, 0.0),
+          child: Container(
+            width: 2.0,
+            height: 22.0,
+            decoration: BoxDecoration(
+              color: FlutterFlowTheme.of(context).tertiary,
+            ),
+          ),
+        ),
+      );
+
+  Widget _listaMissoes() {
+    final controle = _model.controle;
+    if (controle.carregando && !controle.carregou) {
+      return Center(
+        child: CircularProgressIndicator(
+          color: FlutterFlowTheme.of(context).primary,
+        ),
+      );
+    }
+    if (controle.erro != null) {
+      return InkWell(
+        onTap: () => controle.carregar(atualizar: true),
+        child: Text(
+          '${controle.erro} Toque para tentar novamente.',
+          textAlign: TextAlign.center,
+          style: FlutterFlowTheme.of(context).bodySmall.override(
+                font: GoogleFonts.inter(
+                  fontWeight: FlutterFlowTheme.of(context).bodySmall.fontWeight,
+                  fontStyle: FlutterFlowTheme.of(context).bodySmall.fontStyle,
+                ),
+                color: FlutterFlowTheme.of(context).secondaryText,
+                letterSpacing: 0.0,
+                fontWeight: FlutterFlowTheme.of(context).bodySmall.fontWeight,
+                fontStyle: FlutterFlowTheme.of(context).bodySmall.fontStyle,
+              ),
+        ),
+      );
+    }
+    if (controle.carregou && controle.missoes.isEmpty) {
+      return Text(
+        'Nenhuma missão disponível.',
+        textAlign: TextAlign.center,
+        style: FlutterFlowTheme.of(context).bodySmall.override(
+              font: GoogleFonts.inter(
+                fontWeight: FlutterFlowTheme.of(context).bodySmall.fontWeight,
+                fontStyle: FlutterFlowTheme.of(context).bodySmall.fontStyle,
+              ),
+              color: FlutterFlowTheme.of(context).secondaryText,
+              letterSpacing: 0.0,
+              fontWeight: FlutterFlowTheme.of(context).bodySmall.fontWeight,
+              fontStyle: FlutterFlowTheme.of(context).bodySmall.fontStyle,
+            ),
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var indice = 0; indice < controle.missoes.length; indice++) ...[
+          Builder(builder: (context) {
+            final missao = controle.missoes[indice];
+            final bloqueada = controle.bloqueada(indice);
+            final concluida = missao.concluida;
+            return MissionNodeWidget(
+              key: ValueKey(missao.codigo),
+              bgColor: bloqueada
+                  ? FlutterFlowTheme.of(context).tertiary
+                  : FlutterFlowTheme.of(context).secondary,
+              icon: Icon(
+                concluida
+                    ? Icons.check_rounded
+                    : bloqueada
+                        ? Icons.lock_rounded
+                        : _iconeNumero(missao.ordemExibicao),
+                color: FlutterFlowTheme.of(context).primary,
+                size: bloqueada ? 22.0 : 24.0,
+              ),
+              iconColor: FlutterFlowTheme.of(context).primary,
+              label: missao.titulo,
+              isLocked: bloqueada,
+              concluida: concluida,
+              statusText: concluida
+                  ? 'Concluída'
+                  : bloqueada
+                      ? 'Bloqueada'
+                      : 'Em andamento',
+              missaoId: missao.codigo,
+              aoConcluirMissao: () => controle.carregar(atualizar: true),
+            );
+          }),
+          if (indice < controle.missoes.length - 1)
+            _conector(bloqueado: controle.bloqueada(indice + 1)),
+        ],
+      ],
+    );
   }
 
   @override
@@ -176,7 +322,8 @@ class _PageMissoesWidgetState extends State<PageMissoesWidget> {
             alignment: const AlignmentDirectional(-1.0, -1.0),
             children: [
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(20.0, 16.0, 20.0, 16.0),
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                    20.0, 16.0, 20.0, 16.0),
                 child: SingleChildScrollView(
                   primary: false,
                   child: Column(
@@ -260,7 +407,9 @@ class _PageMissoesWidgetState extends State<PageMissoesWidget> {
                                       textBaseline: TextBaseline.alphabetic,
                                       children: [
                                         Text(
-                                          'UNIDADE 1 · EM ANDAMENTO',
+                                          _model.controle.todasMissoesConcluidas
+                                              ? 'UNIDADE 1 · CONCLUÍDA'
+                                              : 'UNIDADE 1 · EM ANDAMENTO',
                                           style: FlutterFlowTheme.of(context)
                                               .labelSmall
                                               .override(
@@ -308,7 +457,9 @@ class _PageMissoesWidgetState extends State<PageMissoesWidget> {
                                               ),
                                         ),
                                         Text(
-                                          '1 de 3 missões concluídas',
+                                          _model.controle.carregou
+                                              ? '${_model.controle.quantidadeConcluida} de ${_model.controle.missoes.length} missões concluídas'
+                                              : '— missões concluídas',
                                           style: FlutterFlowTheme.of(context)
                                               .bodySmall
                                               .override(
@@ -344,7 +495,7 @@ class _PageMissoesWidgetState extends State<PageMissoesWidget> {
                                 ].divide(const SizedBox(width: 12.0)),
                               ),
                               LinearPercentIndicator(
-                                percent: 0.33,
+                                percent: _model.controle.progresso,
                                 lineHeight: 6.0,
                                 animation: false,
                                 animateFromLastPercent: true,
@@ -364,7 +515,9 @@ class _PageMissoesWidgetState extends State<PageMissoesWidget> {
                                 textBaseline: TextBaseline.alphabetic,
                                 children: [
                                   Text(
-                                    '33% concluído',
+                                    _model.controle.carregou
+                                        ? '${_model.controle.percentual}% concluído'
+                                        : '— concluído',
                                     style: FlutterFlowTheme.of(context)
                                         .labelSmall
                                         .override(
@@ -391,25 +544,13 @@ class _PageMissoesWidgetState extends State<PageMissoesWidget> {
                                                   .fontStyle,
                                         ),
                                   ),
+                                  if (!_model.controle.todasMissoesConcluidas)
                                   InkWell(
                                     splashColor: Colors.transparent,
                                     focusColor: Colors.transparent,
                                     hoverColor: Colors.transparent,
                                     highlightColor: Colors.transparent,
-                                    onTap: () async {
-                                      context.pushNamed(
-                                        PageLicaoWidget.routeName,
-                                        extra: <String, dynamic>{
-                                          '__transition_info__': const TransitionInfo(
-                                            hasTransition: true,
-                                            transitionType:
-                                                PageTransitionType.rightToLeft,
-                                            duration:
-                                                Duration(milliseconds: 300),
-                                          ),
-                                        },
-                                      );
-                                    },
+                                    onTap: _abrirMissaoAtual,
                                     child: Text(
                                       'Continuar  →',
                                       style: FlutterFlowTheme.of(context)
@@ -456,105 +597,12 @@ class _PageMissoesWidgetState extends State<PageMissoesWidget> {
                                   .fontStyle,
                             ),
                       ),
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment:
-                            (FFMainAxisAlignment.start).flutterValue,
-                        crossAxisAlignment:
-                            (FFCrossAxisAlignment.start).flutterValue,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          wrapWithModel(
-                            model: _model.missionNodeModel1,
-                            updateCallback: () => safeSetState(() {}),
-                            child: MissionNodeWidget(
-                              bgColor: FlutterFlowTheme.of(context).secondary,
-                              icon: Icon(
-                                Icons.check_rounded,
-                                color: FlutterFlowTheme.of(context).primary,
-                                size: 24.0,
-                              ),
-                              iconColor: FlutterFlowTheme.of(context).primary,
-                              label: 'Entradas e saídas',
-                              isLocked: false,
-                              statusText: 'Concluída',
-                              missaoId: 'missao1',
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsetsDirectional.fromSTEB(
-                                27.0, 0.0, 0.0, 0.0),
-                            child: Container(
-                              width: 2.0,
-                              height: 22.0,
-                              decoration: BoxDecoration(
-                                color: FlutterFlowTheme.of(context).tertiary,
-                              ),
-                            ),
-                          ),
-                          wrapWithModel(
-                            model: _model.missionNodeModel2,
-                            updateCallback: () => safeSetState(() {}),
-                            child: MissionNodeWidget(
-                              bgColor: FlutterFlowTheme.of(context).secondary,
-                              icon: Icon(
-                                Icons.looks_two_rounded,
-                                color: FlutterFlowTheme.of(context).primary,
-                                size: 24.0,
-                              ),
-                              iconColor: FlutterFlowTheme.of(context).primary,
-                              label: 'Saldo do mês',
-                              isLocked: false,
-                              statusText: 'Em andamento',
-                              missaoId: 'missao2',
-                            ),
-                          ),
-                          Opacity(
-                            opacity: 0.55,
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.fromSTEB(
-                                  27.0, 0.0, 0.0, 0.0),
-                              child: Container(
-                                width: 2.0,
-                                height: 22.0,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context).tertiary,
-                                ),
-                              ),
-                            ),
-                          ),
-                          wrapWithModel(
-                            model: _model.missionNodeModel3,
-                            updateCallback: () => safeSetState(() {}),
-                            child: MissionNodeWidget(
-                              bgColor: FlutterFlowTheme.of(context).tertiary,
-                              icon: Icon(
-                                Icons.lock_rounded,
-                                color: FlutterFlowTheme.of(context).primary,
-                                size: 22.0,
-                              ),
-                              iconColor: FlutterFlowTheme.of(context).primary,
-                              label: 'Desejos e necessidades',
-                              isLocked: true,
-                              statusText: 'Bloqueada',
-                              missaoId: 'missao3',
-                            ),
-                          ),
-                        ].divide(const SizedBox(height: 0.0)),
-                      ),
+                      _listaMissoes(),
+                      if (!_model.controle.todasMissoesConcluidas)
                       FFButtonWidget(
-                        onPressed: () async {
-                          context.pushNamed(
-                            PageLicaoWidget.routeName,
-                            extra: <String, dynamic>{
-                              '__transition_info__': const TransitionInfo(
-                                hasTransition: true,
-                                transitionType: PageTransitionType.rightToLeft,
-                                duration: Duration(milliseconds: 300),
-                              ),
-                            },
-                          );
-                        },
+                        onPressed: _model.controle.missaoAtual == null
+                            ? null
+                            : _abrirMissaoAtual,
                         text: 'Começar missão',
                         options: FFButtonOptions(
                           width: double.infinity,
@@ -836,7 +884,8 @@ class _PageMissoesWidgetState extends State<PageMissoesWidget> {
                     color: FlutterFlowTheme.of(context).secondaryBackground,
                   ),
                   child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(8.0, 8.0, 8.0, 8.0),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                        8.0, 8.0, 8.0, 8.0),
                     child: Row(
                       mainAxisSize: MainAxisSize.max,
                       mainAxisAlignment:
@@ -879,7 +928,8 @@ class _PageMissoesWidgetState extends State<PageMissoesWidget> {
                                   context.pushNamed(
                                     PageHomeWidget.routeName,
                                     extra: <String, dynamic>{
-                                      '__transition_info__': const TransitionInfo(
+                                      '__transition_info__':
+                                          const TransitionInfo(
                                         hasTransition: true,
                                         transitionType: PageTransitionType.fade,
                                         duration: Duration(milliseconds: 200),
@@ -998,7 +1048,8 @@ class _PageMissoesWidgetState extends State<PageMissoesWidget> {
                                   context.pushNamed(
                                     PageCofrinhoWidget.routeName,
                                     extra: <String, dynamic>{
-                                      '__transition_info__': const TransitionInfo(
+                                      '__transition_info__':
+                                          const TransitionInfo(
                                         hasTransition: true,
                                         transitionType: PageTransitionType.fade,
                                         duration: Duration(milliseconds: 200),
@@ -1074,7 +1125,8 @@ class _PageMissoesWidgetState extends State<PageMissoesWidget> {
                                   context.pushNamed(
                                     PagePerfilWidget.routeName,
                                     extra: <String, dynamic>{
-                                      '__transition_info__': const TransitionInfo(
+                                      '__transition_info__':
+                                          const TransitionInfo(
                                         hasTransition: true,
                                         transitionType: PageTransitionType.fade,
                                         duration: Duration(milliseconds: 200),

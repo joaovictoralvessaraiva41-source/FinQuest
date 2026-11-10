@@ -4,10 +4,10 @@ import 'dart:io';
 import 'package:finquest_servidor/configuracao/banco_de_dados.dart';
 import 'package:finquest_servidor/configuracao/ambiente.dart';
 import 'package:finquest_servidor/aplicacao.dart';
+import 'package:finquest_servidor/repositorios/repositorio_missoes.dart';
 import 'package:finquest_servidor/repositorios/repositorio_usuarios.dart';
 import 'package:finquest_servidor/repositorios/repositorio_metas.dart';
 import 'package:finquest_servidor/servicos/servico_autenticacao.dart';
-import 'package:finquest_servidor/servicos/servico_senha.dart';
 import 'package:finquest_servidor/servicos/servico_token.dart';
 import 'package:shelf/shelf_io.dart' as servidorHttp;
 
@@ -25,11 +25,11 @@ Future<void> main() async {
       criarAplicacao(
         autenticacao: ServicoAutenticacao(
           RepositorioUsuariosMySql(banco),
-          GeradorHashSenhaArgon2(),
           sessoes,
         ),
         verificarConexao: banco.verificarConexao,
         metas: RepositorioMetasMySql(banco),
+        missoes: RepositorioMissoesMySql(banco),
         origensCorsPermitidas: ambiente['CORS_ALLOWED_ORIGINS'],
       ),
       InternetAddress.loopbackIPv4,

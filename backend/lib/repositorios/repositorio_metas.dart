@@ -38,11 +38,7 @@ class RepositorioMetasMySql implements RepositorioMetas {
     return resultado.linhas
         .map(
           (linha) => EconomiaRecente(
-            EconomiaMeta(
-              int.parse(linha['id']!),
-              lerCentavos(linha['valor']),
-              linha['criado_em']!,
-            ),
+            _mapearEconomia(linha),
             int.parse(linha['meta_financeira_id']!),
             linha['titulo']!,
           ),
@@ -105,11 +101,15 @@ class RepositorioMetasMySql implements RepositorioMetas {
     }
   }
 
-  static const _consulta =
+  static const _consultaListagem =
       '''SELECT m.id, m.titulo, m.categoria, m.valor_meta, m.prazo_meses,
     COALESCE((SELECT SUM(p.valor) FROM movimentacoes_poupanca p
     WHERE p.meta_financeira_id = m.id), 0) AS total_economizado
     FROM metas_financeiras m WHERE m.usuario_id = ?''';
+
+  static const _consultaDetalhe =
+      '''SELECT m.id, m.titulo, m.categoria, m.valor_meta, m.prazo_meses
+    FROM metas_financeiras m WHERE m.usuario_id = ? AND m.id = ? LIMIT 1''';
 
   @override
   Future<int> criar(
@@ -134,7 +134,7 @@ class RepositorioMetasMySql implements RepositorioMetas {
   @override
   Future<List<MetaFinanceira>> listar(int usuario) async {
     final resultado = await _banco.executarInstrucaoPreparada(
-      '$_consulta ORDER BY m.id DESC',
+      '$_consultaListagem ORDER BY m.id DESC',
       [usuario],
     );
     return resultado.linhas.map((linha) => _mapear(linha)).toList();
@@ -143,7 +143,7 @@ class RepositorioMetasMySql implements RepositorioMetas {
   @override
   Future<MetaFinanceira> detalhar(int usuario, int meta) async {
     final resultado = await _banco.executarInstrucaoPreparada(
-      '$_consulta AND m.id = ? LIMIT 1',
+      _consultaDetalhe,
       [usuario, meta],
     );
     if (resultado.linhas.isEmpty) throw MetaNaoEncontrada();
@@ -153,15 +153,7 @@ class RepositorioMetasMySql implements RepositorioMetas {
       WHERE m.usuario_id = ? AND m.id = ? ORDER BY p.criado_em DESC, p.id DESC''',
       [usuario, meta],
     );
-    final historico = movimentos.linhas
-        .map(
-          (linha) => EconomiaMeta(
-            int.parse(linha['id']!),
-            lerCentavos(linha['valor']),
-            linha['criado_em']!,
-          ),
-        )
-        .toList();
+    final historico = movimentos.linhas.map(_mapearEconomia).toList();
     // O total e o histórico usam a mesma leitura, inclusive se houver outra inclusão concorrente.
     var totalEconomizado = 0;
     for (final economia in historico) {
@@ -198,6 +190,12 @@ class RepositorioMetasMySql implements RepositorioMetas {
     prazoMeses: int.tryParse(linha['prazo_meses'] ?? ''),
     totalEconomizado: total ?? _lerTotal(linha['total_economizado']!),
     historico: historico,
+  );
+
+  EconomiaMeta _mapearEconomia(Map<String, String?> linha) => EconomiaMeta(
+    int.parse(linha['id']!),
+    lerCentavos(linha['valor']),
+    linha['criado_em']!,
   );
 
   int _lerTotal(String valor) {

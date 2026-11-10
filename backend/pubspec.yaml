@@ -9,7 +9,6 @@ environment:
 dependencies:
   dotenv: ^4.2.0
   mysql_client_plus: ^0.1.3
-  serverpod_argon2: ^0.1.0
   shelf: ^1.4.3
   shelf_router: ^1.1.5
 

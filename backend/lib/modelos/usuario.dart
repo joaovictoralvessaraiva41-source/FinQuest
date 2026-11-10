@@ -16,7 +16,7 @@ class Usuario {
 }
 
 class CredenciaisUsuario {
-  const CredenciaisUsuario(this.usuario, this.hashSenha);
+  const CredenciaisUsuario(this.usuario, this.senha);
   final Usuario usuario;
-  final String hashSenha;
+  final String senha;
 }

@@ -1,5 +1,5 @@
-import '/backend/api_requests/api_calls.dart';
 import '/backend/api_requests/metas_api.dart';
+import '/backend/api_requests/missoes_api.dart';
 import '/backend/sessao_autenticacao.dart';
 import '/components/button_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -7,16 +7,16 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 import 'page_home_model.dart';
 export 'page_home_model.dart';
 
 class PageHomeWidget extends StatefulWidget {
-  const PageHomeWidget({super.key, this.api, this.sessao});
+  const PageHomeWidget({super.key, this.api, this.missoesApi, this.sessao});
 
   final MetasApi? api;
+  final MissoesApi? missoesApi;
   final SessaoAutenticacao? sessao;
 
   static String routeName = 'PageHome';
@@ -35,7 +35,12 @@ class _PageHomeWidgetState extends State<PageHomeWidget> {
   void initState() {
     super.initState();
     _model = createModel(
-        context, () => PageHomeModel(api: widget.api, sessao: widget.sessao));
+        context,
+        () => PageHomeModel(
+              api: widget.api,
+              missoesApi: widget.missoesApi,
+              sessao: widget.sessao,
+            ));
     _model.setOnUpdate(
       updateOnChange: true,
       onUpdate: () {
@@ -44,77 +49,11 @@ class _PageHomeWidgetState extends State<PageHomeWidget> {
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _model.carregarMetas();
+      if (mounted) _model.carregarMissoes();
     });
 
-    // On page load action.
-    SchedulerBinding.instance.addPostFrameCallback((_) async {
-      _model.getDolarQuoteDslRes0 = await GetDolarQuoteCall.call();
-
-      if ((_model.getDolarQuoteDslRes0?.succeeded ?? true)) {
-        _model.cotacaoDolar = GetDolarQuoteCall.cotacaoDolar(
-          (_model.getDolarQuoteDslRes0?.jsonBody ?? ''),
-        );
-        safeSetState(() {});
-        _model.carregandoDolar = false;
-        safeSetState(() {});
-        _model.falhaDolar = (double a0, double a1) {
-          return !(a0 != null) || (a1 ?? 0) <= 0;
-        }(_model.cotacaoDolar!, _model.cotacaoDolar!);
-        safeSetState(() {});
-      } else {
-        _model.carregandoDolar = false;
-        safeSetState(() {});
-        _model.falhaDolar = true;
-        safeSetState(() {});
-      }
-
-      _model.getEuroQuoteDslRes0 = await GetEuroQuoteCall.call();
-
-      if ((_model.getEuroQuoteDslRes0?.succeeded ?? true)) {
-        _model.cotacaoEuro = GetEuroQuoteCall.cotacaoEuro(
-          (_model.getEuroQuoteDslRes0?.jsonBody ?? ''),
-        );
-        safeSetState(() {});
-        _model.carregandoEuro = false;
-        safeSetState(() {});
-        _model.falhaEuro = (double a0, double a1) {
-          return !(a0 != null) || (a1 ?? 0) <= 0;
-        }(_model.cotacaoEuro!, _model.cotacaoEuro!);
-        safeSetState(() {});
-      } else {
-        _model.carregandoEuro = false;
-        safeSetState(() {});
-        _model.falhaEuro = true;
-        safeSetState(() {});
-      }
-
-      _model.getFinancialNewsDslRes0 = await GetFinancialNewsCall.call();
-
-      if ((_model.getFinancialNewsDslRes0?.succeeded ?? true)) {
-        _model.tituloNoticia = GetFinancialNewsCall.tituloNoticia(
-          (_model.getFinancialNewsDslRes0?.jsonBody ?? ''),
-        );
-        safeSetState(() {});
-        _model.descricaoNoticia = GetFinancialNewsCall.descricaoNoticia(
-          (_model.getFinancialNewsDslRes0?.jsonBody ?? ''),
-        );
-        safeSetState(() {});
-        _model.linkNoticia = GetFinancialNewsCall.linkNoticia(
-          (_model.getFinancialNewsDslRes0?.jsonBody ?? ''),
-        );
-        safeSetState(() {});
-        _model.fonteNoticia = GetFinancialNewsCall.fonteNoticia(
-          (_model.getFinancialNewsDslRes0?.jsonBody ?? ''),
-        );
-        safeSetState(() {});
-        _model.noticiaDisponivel = (String a0, String a1) {
-          return a0 != '' && a1 != '';
-        }(_model.tituloNoticia!, _model.linkNoticia!);
-        safeSetState(() {});
-      } else {
-        _model.noticiaDisponivel = false;
-        safeSetState(() {});
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _model.carregarDadosExternos();
     });
   }
 
@@ -320,7 +259,7 @@ class _PageHomeWidgetState extends State<PageHomeWidget> {
                                               size: 18.0,
                                             ),
                                             Text(
-                                              '3 dias',
+                                              '—',
                                               style: FlutterFlowTheme.of(
                                                       context)
                                                   .labelMedium
@@ -384,7 +323,9 @@ class _PageHomeWidgetState extends State<PageHomeWidget> {
                                               size: 20.0,
                                             ),
                                             Text(
-                                              '120 XP',
+                                              _model.xpTotal == null
+                                                  ? '— XP'
+                                                  : '${_model.xpTotal} XP',
                                               style: FlutterFlowTheme.of(
                                                       context)
                                                   .labelMedium
@@ -501,7 +442,10 @@ class _PageHomeWidgetState extends State<PageHomeWidget> {
                                                       ),
                                                 ),
                                                 Text(
-                                                  '1 de 2 lições',
+                                                  _model.missoesConcluidas ==
+                                                          null
+                                                      ? '— de 3 missões'
+                                                      : '${_model.missoesConcluidas} de 3 missões',
                                                   style: FlutterFlowTheme.of(
                                                           context)
                                                       .labelSmall
@@ -539,7 +483,8 @@ class _PageHomeWidgetState extends State<PageHomeWidget> {
                                               ],
                                             ),
                                             LinearPercentIndicator(
-                                              percent: 0.5,
+                                              percent:
+                                                  _model.progressoMissoes ?? 0,
                                               lineHeight: 8.0,
                                               animation: true,
                                               animateFromLastPercent: true,
@@ -593,7 +538,9 @@ class _PageHomeWidgetState extends State<PageHomeWidget> {
                                                 .fromSTEB(8.0, 4.0, 8.0, 4.0),
                                             child: Container(
                                               child: Text(
-                                                'SUA PRÓXIMA MISSÃO',
+                                                _model.todasMissoesConcluidas
+                                                    ? 'MISSÕES CONCLUÍDAS'
+                                                    : 'SUA PRÓXIMA MISSÃO',
                                                 style: FlutterFlowTheme.of(
                                                         context)
                                                     .labelSmall
@@ -633,7 +580,9 @@ class _PageHomeWidgetState extends State<PageHomeWidget> {
                                               CrossAxisAlignment.center,
                                           children: [
                                             Text(
-                                              'Saldo do mês',
+                                              _model.todasMissoesConcluidas
+                                                  ? 'Parabéns!'
+                                                  : 'Saldo do mês',
                                               style: FlutterFlowTheme.of(
                                                       context)
                                                   .headlineMedium
@@ -669,7 +618,9 @@ class _PageHomeWidgetState extends State<PageHomeWidget> {
                                                   ),
                                             ),
                                             Text(
-                                              '3 min · +20 XP',
+                                              _model.todasMissoesConcluidas
+                                                  ? 'Você concluiu as missões disponíveis.'
+                                                  : '3 min · +20 XP',
                                               style:
                                                   FlutterFlowTheme.of(context)
                                                       .bodySmall
@@ -715,17 +666,24 @@ class _PageHomeWidgetState extends State<PageHomeWidget> {
                                           hoverColor: Colors.transparent,
                                           highlightColor: Colors.transparent,
                                           onTap: () async {
-                                            context.pushNamed(
-                                                PageLicaoWidget.routeName);
+                                            await context.pushNamed(
+                                                _model.todasMissoesConcluidas
+                                                    ? PageMissoesWidget.routeName
+                                                    : PageLicaoWidget.routeName);
+                                            if (mounted) {
+                                              _model.carregarMissoes();
+                                            }
                                           },
                                           child: wrapWithModel(
                                             model: _model.buttonModel,
                                             updateCallback: () =>
                                                 safeSetState(() {}),
-                                            child: const ButtonWidget(
+                                            child: ButtonWidget(
                                               iconPresent: false,
                                               iconEndPresent: false,
-                                              content: 'Continuar jornada',
+                                              content: _model.todasMissoesConcluidas
+                                                  ? 'Revisar missões'
+                                                  : 'Continuar jornada',
                                               variant: 'primary',
                                               size: 'medium',
                                               fullWidth: true,

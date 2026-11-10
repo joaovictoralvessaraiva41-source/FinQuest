@@ -1,3 +1,6 @@
+import '/backend/api_requests/missoes_api.dart';
+import '/backend/api_requests/autenticacao_api.dart';
+import '/backend/sessao_autenticacao.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -158,9 +161,13 @@ class PageDesafiosWidget extends StatefulWidget {
   const PageDesafiosWidget({
     super.key,
     String? missaoId,
+    this.api,
+    this.sessao,
   }) : missaoId = missaoId ?? 'missao2';
 
   final String missaoId;
+  final MissoesApi? api;
+  final SessaoAutenticacao? sessao;
 
   static String routeName = 'PageDesafios';
   static String routePath = '/pageDesafios';
@@ -173,6 +180,78 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
   late PageDesafiosModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
+
+  String get _opcaoCorreta => 'R\$ 300';
+
+  String _textoOpcao(String opcao) {
+    if (widget.missaoId == 'missao1') {
+      return switch (opcao) {
+        'R\$ 200' => 'R\$ 400',
+        'R\$ 300' => 'R\$ 600',
+        _ => 'R\$ 800',
+      };
+    }
+    if (widget.missaoId == 'missao3') {
+      return switch (opcao) {
+        'R\$ 200' => 'Necessidade',
+        'R\$ 300' => 'Desejo',
+        _ => 'Pode esperar',
+      };
+    }
+    return opcao;
+  }
+
+  String _respostaParaApi() => switch (widget.missaoId) {
+        'missao1' => 'R\$ 600',
+        'missao3' => 'Desejo',
+        _ => 'R\$ 300',
+      };
+
+  String get _titulo =>
+      widget.missaoId == 'missao3' ? 'Desejos e necessidades' : 'Saldo do mês';
+
+  String get _pergunta => widget.missaoId == 'missao3'
+      ? 'Comprar um videogame novo quando você já tem um funcionando é uma necessidade ou um desejo?'
+      : widget.missaoId == 'missao1'
+          ? 'Você recebeu R\$ 1.200 e gastou R\$ 600. Qual foi o saldo?'
+          : 'Você recebeu R\$ 1.200 e gastou R\$ 900 no mês. Qual foi o saldo?';
+
+  Future<void> _concluir() async {
+    try {
+      await (widget.api ??
+              MissoesApi(sessao: widget.sessao ?? SessaoAutenticacao.instance))
+          .concluir(widget.missaoId, [_respostaParaApi()]);
+      if (!mounted) return;
+      final concluiu = await context.pushNamed<bool>(
+        PageMissaoConcluidaWidget.routeName,
+        queryParameters: {
+          'missaoId': serializeParam(widget.missaoId, ParamType.String),
+        }.withoutNulls,
+        extra: <String, dynamic>{
+          '__transition_info__': const TransitionInfo(
+            hasTransition: true,
+            transitionType: PageTransitionType.fade,
+            duration: Duration(milliseconds: 350),
+          ),
+        },
+      );
+      if (!mounted || concluiu != true) return;
+      context.pop(true);
+    } on FalhaMissoes catch (falha) {
+      if (!mounted) return;
+      _model.answerVerifiedCorrectly = false;
+      _model.answerVerifiedIncorrectly = true;
+      safeSetState(() {});
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(falha.mensagem)),
+      );
+    } on FalhaAutenticacao catch (falha) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(falha.mensagem)),
+      );
+    }
+  }
 
   @override
   void initState() {
@@ -297,7 +376,9 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                                 ),
                               ),
                               Text(
-                                'ENTRADAS E SAÍDAS',
+                                widget.missaoId == 'missao3'
+                                    ? 'DESEJOS E NECESSIDADES'
+                                    : 'ENTRADAS E SAÍDAS',
                                 style: FlutterFlowTheme.of(context)
                                     .labelSmall
                                     .override(
@@ -319,7 +400,7 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                             ].divide(const SizedBox(width: 8.0)),
                           ),
                           Text(
-                            'Saldo do mês',
+                            _titulo,
                             style: FlutterFlowTheme.of(context)
                                 .headlineMedium
                                 .override(
@@ -339,7 +420,7 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                                 ),
                           ),
                           Text(
-                            'Você recebeu R\$ 1.200 e gastou R\$ 900 no mês. Qual foi o saldo?',
+                            _pergunta,
                             style: FlutterFlowTheme.of(context)
                                 .titleLarge
                                 .override(
@@ -384,9 +465,12 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                                       width: 1.0,
                                     ),
                                   ),
-                                  alignment: const AlignmentDirectional(0.0, 0.0),
+                                  alignment:
+                                      const AlignmentDirectional(0.0, 0.0),
                                   child: Text(
-                                    '+ R\$ 1.200',
+                                    widget.missaoId == 'missao3'
+                                        ? 'Compra planejada'
+                                        : '+ R\$ 1.200',
                                     textAlign: TextAlign.center,
                                     style: FlutterFlowTheme.of(context)
                                         .titleMedium
@@ -419,9 +503,14 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                                         FlutterFlowTheme.of(context).tertiary,
                                     borderRadius: BorderRadius.circular(16.0),
                                   ),
-                                  alignment: const AlignmentDirectional(0.0, 0.0),
+                                  alignment:
+                                      const AlignmentDirectional(0.0, 0.0),
                                   child: Text(
-                                    '− R\$ 900',
+                                    widget.missaoId == 'missao3'
+                                        ? 'Compra desejada'
+                                        : widget.missaoId == 'missao1'
+                                            ? '− R\$ 600'
+                                            : '− R\$ 900',
                                     textAlign: TextAlign.center,
                                     style: FlutterFlowTheme.of(context)
                                         .titleMedium
@@ -533,7 +622,8 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                                                   } else if (_model
                                                           .selectedAnswer ==
                                                       'R\$ 200') {
-                                                    return const Color(0xFF10544F);
+                                                    return const Color(
+                                                        0xFF10544F);
                                                   } else {
                                                     return Colors.transparent;
                                                   }
@@ -554,19 +644,23 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                                                     } else if (_model
                                                             .selectedAnswer ==
                                                         'R\$ 200') {
-                                                      return const Color(0xFF10544F);
+                                                      return const Color(
+                                                          0xFF10544F);
                                                     } else {
-                                                      return const Color(0xFFB8C1C2);
+                                                      return const Color(
+                                                          0xFFB8C1C2);
                                                     }
                                                   }(),
                                                   width: 2.0,
                                                 ),
                                               ),
-                                              alignment: const AlignmentDirectional(
-                                                  0.0, 0.0),
+                                              alignment:
+                                                  const AlignmentDirectional(
+                                                      0.0, 0.0),
                                               child: Stack(
-                                                alignment: const AlignmentDirectional(
-                                                    0.0, 0.0),
+                                                alignment:
+                                                    const AlignmentDirectional(
+                                                        0.0, 0.0),
                                                 children: [
                                                   if (_model
                                                           .answerVerifiedIncorrectly! &&
@@ -583,7 +677,7 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                                               ),
                                             ),
                                             Text(
-                                              'R\$ 200',
+                                              _textoOpcao('R\$ 200'),
                                               style: FlutterFlowTheme.of(
                                                       context)
                                                   .titleMedium
@@ -703,7 +797,8 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                                                   } else if (_model
                                                           .selectedAnswer ==
                                                       'R\$ 300') {
-                                                    return const Color(0xFF10544F);
+                                                    return const Color(
+                                                        0xFF10544F);
                                                   } else {
                                                     return Colors.transparent;
                                                   }
@@ -724,16 +819,19 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                                                     } else if (_model
                                                             .selectedAnswer ==
                                                         'R\$ 300') {
-                                                      return const Color(0xFF10544F);
+                                                      return const Color(
+                                                          0xFF10544F);
                                                     } else {
-                                                      return const Color(0xFFB8C1C2);
+                                                      return const Color(
+                                                          0xFFB8C1C2);
                                                     }
                                                   }(),
                                                   width: 2.0,
                                                 ),
                                               ),
-                                              alignment: const AlignmentDirectional(
-                                                  0.0, 0.0),
+                                              alignment:
+                                                  const AlignmentDirectional(
+                                                      0.0, 0.0),
                                               child: Visibility(
                                                 visible: (_model
                                                             .selectedAnswer ==
@@ -750,7 +848,7 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                                               ),
                                             ),
                                             Text(
-                                              'R\$ 300',
+                                              _textoOpcao('R\$ 300'),
                                               style: FlutterFlowTheme.of(
                                                       context)
                                                   .titleMedium
@@ -870,7 +968,8 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                                                   } else if (_model
                                                           .selectedAnswer ==
                                                       'R\$ 400') {
-                                                    return const Color(0xFF10544F);
+                                                    return const Color(
+                                                        0xFF10544F);
                                                   } else {
                                                     return Colors.transparent;
                                                   }
@@ -891,19 +990,23 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                                                     } else if (_model
                                                             .selectedAnswer ==
                                                         'R\$ 400') {
-                                                      return const Color(0xFF10544F);
+                                                      return const Color(
+                                                          0xFF10544F);
                                                     } else {
-                                                      return const Color(0xFFB8C1C2);
+                                                      return const Color(
+                                                          0xFFB8C1C2);
                                                     }
                                                   }(),
                                                   width: 2.0,
                                                 ),
                                               ),
-                                              alignment: const AlignmentDirectional(
-                                                  0.0, 0.0),
+                                              alignment:
+                                                  const AlignmentDirectional(
+                                                      0.0, 0.0),
                                               child: Stack(
-                                                alignment: const AlignmentDirectional(
-                                                    0.0, 0.0),
+                                                alignment:
+                                                    const AlignmentDirectional(
+                                                        0.0, 0.0),
                                                 children: [
                                                   if (_model
                                                           .answerVerifiedIncorrectly! &&
@@ -920,7 +1023,7 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                                               ),
                                             ),
                                             Text(
-                                              'R\$ 400',
+                                              _textoOpcao('R\$ 400'),
                                               style: FlutterFlowTheme.of(
                                                       context)
                                                   .titleMedium
@@ -972,8 +1075,8 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
               ),
               Container(
                 child: Padding(
-                  padding:
-                      const EdgeInsetsDirectional.fromSTEB(20.0, 12.0, 20.0, 12.0),
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                      20.0, 12.0, 20.0, 12.0),
                   child: FFButtonWidget(
                     onPressed: () async {
                       if (_model.selectedAnswer == '') {
@@ -986,33 +1089,12 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                             duration: Duration(milliseconds: 4000),
                           ),
                         );
-                      } else if (_model.selectedAnswer == 'R\$ 300') {
+                      } else if (_model.selectedAnswer == _opcaoCorreta) {
                         _model.answerVerifiedCorrectly = true;
                         safeSetState(() {});
                         _model.answerVerifiedIncorrectly = false;
                         safeSetState(() {});
-                        await Future.delayed(
-                          const Duration(
-                            milliseconds: 1500,
-                          ),
-                        );
-
-                        context.pushNamed(
-                          PageMissaoConcluidaWidget.routeName,
-                          queryParameters: {
-                            'missaoId': serializeParam(
-                              'missaoId',
-                              ParamType.String,
-                            ),
-                          }.withoutNulls,
-                          extra: <String, dynamic>{
-                            '__transition_info__': const TransitionInfo(
-                              hasTransition: true,
-                              transitionType: PageTransitionType.fade,
-                              duration: Duration(milliseconds: 350),
-                            ),
-                          },
-                        );
+                        await _concluir();
                       } else {
                         _model.answerVerifiedCorrectly = false;
                         safeSetState(() {});
@@ -1024,10 +1106,10 @@ class _PageDesafiosWidgetState extends State<PageDesafiosWidget> {
                     options: FFButtonOptions(
                       width: double.infinity,
                       height: 52.0,
-                      padding:
-                          const EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 0.0),
-                      iconPadding:
-                          const EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 0.0),
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                          0.0, 0.0, 0.0, 0.0),
+                      iconPadding: const EdgeInsetsDirectional.fromSTEB(
+                          0.0, 0.0, 0.0, 0.0),
                       color: FlutterFlowTheme.of(context).primary,
                       textStyle: const TextStyle(
                         color: Colors.white,

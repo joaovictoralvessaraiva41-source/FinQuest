@@ -1385,7 +1385,7 @@ class _PageDetalhesMetaWidgetState extends State<PageDetalhesMetaWidget> {
                                               !context.mounted) {
                                             return;
                                           }
-                                          await showDialog(
+                                          final confirmado = await showDialog<bool>(
                                             barrierColor:
                                                 const Color(0x99000000),
                                             context: context,
@@ -1422,6 +1422,11 @@ class _PageDetalhesMetaWidgetState extends State<PageDetalhesMetaWidget> {
                                               );
                                             },
                                           );
+                                          if (!context.mounted || confirmado != true) {
+                                            return;
+                                          }
+                                          _model.savingsAmountInputTextController!
+                                              .value = const TextEditingValue();
                                         },
                                         text: 'Adicionar ao cofrinho',
                                         options: FFButtonOptions(
