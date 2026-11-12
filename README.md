@@ -71,10 +71,6 @@ Inicie o MySQL e execute os scripts SQL disponíveis na pasta `database`, nesta 
 1. `database/finquest_db.sql` — cria a estrutura do banco `finquest_BD`.
 2. `database/finquest_dados_iniciais.sql` — cadastra as três missões iniciais.
 
-Os scripts podem ser executados pelo MySQL Workbench ou outra ferramenta de gerenciamento do MySQL, utilizando um usuário com as permissões necessárias.
-
-**Importante:** execute os scripts em uma instalação nova. Eles não são migrações para um banco existente; executá-los novamente pode gerar erros relacionados a bancos, tabelas ou missões já existentes.
-
 ## 4. Configurar o backend
 
 No VS Code, utilize o **Explorador de Arquivos**, localizado na lateral esquerda, para configurar o backend:
