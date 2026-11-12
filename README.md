@@ -38,22 +38,6 @@ Existem duas formas de obter o código-fonte do FinQuest.
 3. Extraia o arquivo em uma pasta do computador.
 4. Localize a pasta extraída que contém `pubspec.yaml`, `lib/`, `backend/` e `database/`.
 
-**Opção 2 — Clonar com Git**
-
-Abra um terminal e execute:
-
-```powershell
-git clone URL_DO_REPOSITORIO FinQuest_entregar
-```
-
-Depois, entre na pasta do projeto:
-
-```powershell
-cd FinQuest_entregar
-```
-
-Substitua `URL_DO_REPOSITORIO` pelo endereço real do repositório.
-
 ### Preparar as dependências pelo VS Code
 
 1. Abra o Visual Studio Code.
@@ -81,12 +65,6 @@ Ao final, o terminal retornará à pasta principal do FinQuest.
 **Importante:** na primeira abertura do projeto, o VS Code pode apresentar muitos erros temporários porque as dependências ainda não foram instaladas. Execute `flutter pub get` e aguarde a atualização da análise do Dart antes de avaliar esses problemas.
 
 Se necessário, execute:
-
-```powershell
-flutter analyze
-```
-
-O projeto pode apresentar avisos e recomendações de estilo provenientes do FlutterFlow. Esses avisos não significam necessariamente que o aplicativo não consiga compilar.
 
 ## 3. Configurar o banco de dados
 
