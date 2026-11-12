@@ -175,4 +175,4 @@ Se mudar o endereço ou a porta do Flutter Web, ajuste `CORS_ALLOWED_ORIGINS` pa
 
 **Plataforma principal de execução:** Flutter Web no Microsoft Edge.
 
-**Ambiente:** Windows, VS Code, Dart/Shelf e MySQL.
+**Ambiente:** VS Code, Dart/Shelf e MySQL.
