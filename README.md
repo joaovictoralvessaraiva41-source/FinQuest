@@ -64,8 +64,6 @@ Ao final, o terminal retornará à pasta principal do FinQuest.
 
 **Importante:** na primeira abertura do projeto, o VS Code pode apresentar muitos erros temporários porque as dependências ainda não foram instaladas. Execute `flutter pub get` e aguarde a atualização da análise do Dart antes de avaliar esses problemas.
 
-Se necessário, execute:
-
 ## 3. Configurar o banco de dados
 
 Inicie o MySQL e execute os scripts SQL disponíveis na pasta `database`, nesta ordem:
