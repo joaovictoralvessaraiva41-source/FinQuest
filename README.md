@@ -6,7 +6,7 @@ Este guia apresenta as etapas necessárias para executar o FinQuest localmente n
 
 Antes de iniciar, é necessário ter instalado:
 
-- Flutter SDK, com Dart incluído. O backend exige Dart `>=3.13.0` e `<4.0.0`.
+- Flutter SDK, com Dart incluído. O backend exige Dart `maior ou igual a 3.13.0` e `menor que 4.0.0`.
 - MySQL Server.
 - Microsoft Edge.
 - Visual Studio Code (VS Code).
