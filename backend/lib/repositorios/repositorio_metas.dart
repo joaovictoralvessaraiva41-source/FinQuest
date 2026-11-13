@@ -7,6 +7,7 @@ class MetaNaoEncontrada implements Exception {}
 
 class MetaDuplicada implements Exception {}
 
+/// Define as operações disponíveis para as metas financeiras
 abstract interface class RepositorioMetas {
   Future<int> criar(
     int usuario,
@@ -22,6 +23,7 @@ abstract interface class RepositorioMetas {
   Future<void> excluir(int usuario, int meta);
 }
 
+/// Consulta e atualiza as metas financeiras no banco de dados MySQL
 class RepositorioMetasMySql implements RepositorioMetas {
   RepositorioMetasMySql(this._banco);
   final ClienteSql _banco;
@@ -52,14 +54,14 @@ class RepositorioMetasMySql implements RepositorioMetas {
     if (banco is! ClienteSqlTransacional)
       throw StateError('Transação obrigatória.');
     await banco.emTransacao((cliente) async {
-      // Verificação no momento da operação, sem presumir o estado do servidor.
+      // Confere a estrutura do banco antes de excluir a meta.
       await _verificarEstruturaParaExclusao(cliente);
       final resultado = await cliente.executarInstrucaoPreparada(
         'SELECT id FROM metas_financeiras WHERE id = ? AND usuario_id = ? FOR UPDATE',
         [meta, usuario],
       );
       if (resultado.linhas.isEmpty) throw MetaNaoEncontrada();
-      // A meta permanece bloqueada até COMMIT. Não depende de ON DELETE CASCADE.
+      // Mantém a meta bloqueada até o fim da transação.
       await cliente.executarInstrucaoPreparada(
         'DELETE FROM movimentacoes_poupanca WHERE meta_financeira_id = ?',
         [meta],
@@ -154,7 +156,7 @@ class RepositorioMetasMySql implements RepositorioMetas {
       [usuario, meta],
     );
     final historico = movimentos.linhas.map(_mapearEconomia).toList();
-    // O total e o histórico usam a mesma leitura, inclusive se houver outra inclusão concorrente.
+    // Calcula o total com os mesmos dados usados no histórico.
     var totalEconomizado = 0;
     for (final economia in historico) {
       totalEconomizado += economia.centavos;
@@ -168,7 +170,7 @@ class RepositorioMetasMySql implements RepositorioMetas {
 
   @override
   Future<void> economizar(int usuario, int meta, int valor) async {
-    // A condição de propriedade participa do próprio INSERT, sem confiar no cliente.
+    // Só registra a economia se a meta pertencer ao usuário
     final resultado = await _banco.executarInstrucaoPreparada(
       '''INSERT INTO movimentacoes_poupanca (meta_financeira_id, valor)
       SELECT id, ? FROM metas_financeiras WHERE id = ? AND usuario_id = ?''',
@@ -199,7 +201,7 @@ class RepositorioMetasMySql implements RepositorioMetas {
   );
 
   int _lerTotal(String valor) {
-    // SUM(DECIMAL) pode ultrapassar o limite de uma única movimentação.
+    // O total pode ser maior que o valor permitido em uma única movimentação.
     if (!RegExp(r'^\d+(?:\.\d{1,2})?$').hasMatch(valor))
       throw StateError('Total inválido.');
     final partes = valor.split('.');

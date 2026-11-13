@@ -10,6 +10,7 @@ import 'rotas/rotas_missoes.dart';
 import 'rotas/rotas_metas.dart';
 import 'servicos/servico_autenticacao.dart';
 
+/// Organiza as rotas e configurações principais do backend
 Handler criarAplicacao({
   required ServicoAutenticacao autenticacao,
   required Future<void> Function() verificarConexao,

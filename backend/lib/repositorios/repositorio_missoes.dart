@@ -10,6 +10,7 @@ class MissaoJaConcluida implements Exception {}
 
 class RespostasDesafioInvalidas implements Exception {}
 
+/// Define as operações disponíveis para as missões do usuário
 abstract interface class RepositorioMissoes {
   Future<List<Missao>> listar(int usuario);
 
@@ -20,6 +21,7 @@ abstract interface class RepositorioMissoes {
   );
 }
 
+/// Consulta missões e registra conclusões no banco de dados MySQL
 class RepositorioMissoesMySql implements RepositorioMissoes {
   RepositorioMissoesMySql(this._banco);
 
@@ -63,6 +65,7 @@ class RepositorioMissoesMySql implements RepositorioMissoes {
     if (bancoTransacional is! ClienteSqlTransacional) {
       throw StateError('O banco precisa aceitar transações.');
     }
+    // A transação evita que a mesma missão seja concluída duas vezes ao mesmo tempo
     return bancoTransacional.emTransacao((transacao) async {
       final missao = await transacao.executarInstrucaoPreparada(
         '''SELECT id, codigo_missao, titulo, ordem_exibicao, pontos_recompensa
@@ -77,6 +80,7 @@ class RepositorioMissoesMySql implements RepositorioMissoes {
         throw RespostasDesafioInvalidas();
       }
 
+      // A missão só é liberada após a conclusão de todas as anteriores
       final anteriores = await transacao.executarInstrucaoPreparada(
         '''SELECT COUNT(*) AS quantidade
         FROM missoes m

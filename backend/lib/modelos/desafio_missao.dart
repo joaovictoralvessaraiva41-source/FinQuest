@@ -1,3 +1,4 @@
+/// Guarda a resposta correta do desafio de uma missão
 class DesafioMissao {
   const DesafioMissao({required this.respostaCorreta});
 

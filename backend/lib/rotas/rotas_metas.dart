@@ -9,10 +9,12 @@ import '../repositorios/repositorio_metas.dart';
 import '../servicos/servico_autenticacao.dart';
 import '../servicos/servico_token.dart';
 
+/// Organiza as rotas autenticadas de metas e economias do usuário
 Router rotasMetas(RepositorioMetas metas, ServicoAutenticacao autenticacao) {
   const categoriasPermitidas = ['Tecnologia', 'Educação', 'Viagem', 'Outros'];
   const prazosPermitidos = [3, 6, 12];
   final roteador = Router();
+  // Valida a sessão antes de executar qualquer operação com metas
   Future<Response> proteger(
     Request requisicao,
     Future<Response> Function(int) acao,

@@ -17,7 +17,6 @@ enum _EtapaDiagnostico {
   final String descricao;
 }
 
-//Informa o erro caso de alhum problema
 void _informarFalha(Object erro, _EtapaDiagnostico etapa) {
   stderr.writeln('Etapa: ${etapa.descricao}');
   stderr.writeln('Tipo da exceção: ${erro.runtimeType}');
@@ -75,7 +74,7 @@ Future<void> main() async {
       try {
         await bancoDeDados.fechar();
       } catch (erro) {
-        // Evita que uma falha no encerramento imprima uma exceção sem filtro ou esconda o diagnóstico já apresentado para a operação anterior
+        // Mostra o erro ao fechar a conexão sem esconder o erro anterior
         _informarFalha(erro, _EtapaDiagnostico.encerramento);
         exitCode = 1;
       }

@@ -5,6 +5,7 @@ import '../modelos/usuario.dart';
 
 class EmailDuplicado implements Exception {}
 
+/// Define as operações disponíveis para cadastro e consulta de usuários
 abstract interface class RepositorioUsuarios {
   Future<Usuario> criar({
     required String nomeCompleto,
@@ -15,6 +16,7 @@ abstract interface class RepositorioUsuarios {
   Future<Usuario?> buscarPorId(int identificador);
 }
 
+/// Cadastra e consulta usuários no banco de dados MySQL
 class RepositorioUsuariosMySql implements RepositorioUsuarios {
   RepositorioUsuariosMySql(this._banco);
   final ClienteSql _banco;

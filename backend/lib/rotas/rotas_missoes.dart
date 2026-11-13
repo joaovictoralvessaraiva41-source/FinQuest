@@ -8,6 +8,7 @@ import '../repositorios/repositorio_missoes.dart';
 import '../servicos/servico_autenticacao.dart';
 import '../servicos/servico_token.dart';
 
+/// Organiza as rotas autenticadas de consulta e conclusão de missões
 Router rotasMissoes(
   RepositorioMissoes missoes,
   ServicoAutenticacao autenticacao,
@@ -65,6 +66,7 @@ Router rotasMissoes(
         proteger(requisicao, (usuario) async {
           final corpo = await _lerCorpo(requisicao);
           final respostas = corpo['answers'];
+          // Limita a quantidade de respostas e aceita apenas textos
           if (respostas is! List ||
               respostas.length > 8 ||
               respostas.any((resposta) => resposta is! String)) {

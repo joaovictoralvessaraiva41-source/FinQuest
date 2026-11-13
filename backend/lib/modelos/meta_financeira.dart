@@ -1,6 +1,6 @@
 class DadosMetaInvalidos implements Exception {}
 
-// DECIMAL(12,2): transporte decimal textual e cálculos inteiros em centavos.
+// Usa valores inteiros em centavos para evitar erros de precisão nos cálculos
 int lerCentavos(Object? valor, {bool positivo = true}) {
   final texto = valor is String || valor is num ? valor.toString() : '';
   if (!RegExp(r'^\d{1,10}(?:\.\d{1,2})?$').hasMatch(texto)) {
@@ -19,6 +19,7 @@ int lerCentavos(Object? valor, {bool positivo = true}) {
 String decimalCentavos(int centavos) =>
     '${centavos ~/ 100}.${(centavos % 100).toString().padLeft(2, '0')}';
 
+/// Representa um valor economizado para uma meta
 class EconomiaMeta {
   const EconomiaMeta(this.identificador, this.centavos, this.criadoEm);
   final int identificador;
@@ -31,6 +32,7 @@ class EconomiaMeta {
   };
 }
 
+/// Reúne uma economia e os dados da meta para a lista de economias recentes
 class EconomiaRecente {
   const EconomiaRecente(this.economia, this.meta, this.titulo);
   final EconomiaMeta economia;
@@ -43,6 +45,7 @@ class EconomiaRecente {
   };
 }
 
+/// Representa uma meta financeira e acompanha o valor economizado
 class MetaFinanceira {
   const MetaFinanceira({
     required this.identificador,
@@ -70,7 +73,7 @@ class MetaFinanceira {
     ),
     'progress_percent':
         (totalEconomizado * 10000 ~/ valorMeta).clamp(0, 10000) / 100,
-    // Arredondamento para cima garante que o planejamento cubra a meta.
+    // Arredondamento para cima garante que o planejamento cubra a meta
     'monthly_amount': prazoMeses == null
         ? null
         : decimalCentavos((valorMeta + prazoMeses! - 1) ~/ prazoMeses!),

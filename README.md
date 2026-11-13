@@ -1,3 +1,24 @@
+### Sobre o FinQuest
+
+O **FinQuest** é um aplicativo de educação financeira desenvolvido para ajudar os usuários a organizar suas economias e aprender conceitos básicos sobre o uso do dinheiro de forma simples e interativa.
+
+O aplicativo permite criar metas financeiras, acompanhar o dinheiro guardado por meio do Cofrinho e visualizar o histórico de movimentações.
+
+Além disso, o FinQuest oferece missões educativas sobre organização financeira, como identificação de entradas e saídas, cálculo do saldo mensal e diferenciação entre desejos e necessidades. Ao concluir as missões, o usuário recebe pontos de experiência (XP), tornando o aprendizado mais dinâmico.
+
+O objetivo do FinQuest é incentivar o planejamento financeiro e a criação de hábitos de economia por meio da tecnologia.
+
+## Tecnologias utilizadas
+
+- **Flutter:** desenvolvimento da interface do aplicativo.
+- **Dart:** linguagem utilizada no frontend e no backend.
+- **FlutterFlow:** ferramenta utilizada na criação da interface.
+- **Shelf:** biblioteca Dart utilizada para construir o servidor e as rotas da API.
+- **MySQL:** banco de dados utilizado para armazenar usuários, metas, movimentações e progresso nas missões.
+- **SQL:** linguagem utilizada nas operações do banco de dados.
+- **Visual Studio Code:** ambiente utilizado para trabalhar com o projeto.
+- **Microsoft Edge:** navegador utilizado para executar o Flutter Web.
+
 # Como executar o FinQuest
 
 Este guia apresenta as etapas necessárias para executar o FinQuest localmente no Windows, utilizando **Flutter Web no Microsoft Edge**, backend em Dart/Shelf e banco de dados MySQL.
@@ -176,3 +197,111 @@ Se mudar o endereço ou a porta do Flutter Web, ajuste `CORS_ALLOWED_ORIGINS` pa
 **Plataforma principal de execução:** Flutter Web no Microsoft Edge.
 
 **Ambiente:** VS Code, Dart/Shelf e MySQL.
+
+## Telas do aplicativo
+
+### Visão geral
+
+![Visão geral das telas do FinQuest](FotosTelas/FinQuest_Visao_Geral.png)
+
+### Boas-vindas
+
+![Tela de boas-vindas](FotosTelas/FinQuest_01_Boas_vindas.png)
+
+### Criar conta
+
+![Tela de criação de conta](FotosTelas/FinQuest_02_Criar_conta.png)
+
+### Login
+
+![Tela de login](FotosTelas/FinQuest_03_Login.png)
+
+### Início
+
+![Tela inicial](FotosTelas/FinQuest_04_Inicio.png)
+
+### Missões
+
+![Tela de missões](FotosTelas/FinQuest_05_Missoes.png)
+
+### Lição: Entradas e saídas
+
+![Lição sobre entradas e saídas](FotosTelas/FinQuest_06_Licao_Entradas_e_saidas.png)
+
+![Continuação da lição sobre entradas e saídas](FotosTelas/FinQuest_06_Licao_Entradas_e_saidas_parte_2.png)
+
+### Desafio: Entradas e saídas
+
+![Desafio sobre entradas e saídas](FotosTelas/FinQuest_07_Desafio_Entradas_e_saidas.png)
+
+### Missão concluída
+
+![Tela de missão concluída](FotosTelas/FinQuest_08_Missao_concluida.png)
+
+### Cofrinho
+
+![Tela do Cofrinho](FotosTelas/FinQuest_09_Cofrinho.png)
+
+![Continuação da tela do Cofrinho](FotosTelas/FinQuest_09_Cofrinho_parte_2.png)
+
+### Criar meta
+
+![Tela de criação de meta](FotosTelas/FinQuest_10_Criar_meta.png)
+
+![Continuação da tela de criação de meta](FotosTelas/FinQuest_10_Criar_meta_parte_2.png)
+
+### Detalhes da meta
+
+![Tela de detalhes da meta](FotosTelas/FinQuest_11_Detalhes_da_meta.png)
+
+![Continuação da tela de detalhes da meta](FotosTelas/FinQuest_11_Detalhes_da_meta_parte_2.png)
+
+### Perfil
+
+![Tela de perfil](FotosTelas/FinQuest_12_Perfil.png)
+
+![Continuação da tela de perfil](FotosTelas/FinQuest_12_Perfil_parte_2.png)
+
+### Lição: Saldo do mês
+
+![Lição sobre o saldo do mês](FotosTelas/FinQuest_13_Licao_Saldo_do_mes.png)
+
+### Desafio: Saldo do mês
+
+![Desafio sobre o saldo do mês](FotosTelas/FinQuest_14_Desafio_Saldo_do_mes.png)
+
+### Lição: Desejos e necessidades
+
+![Lição sobre desejos e necessidades](FotosTelas/FinQuest_15_Licao_Desejos_e_necessidades.png)
+
+![Continuação da lição sobre desejos e necessidades](FotosTelas/FinQuest_15_Licao_Desejos_e_necessidades_parte_2.png)
+
+### Desafio: Desejos e necessidades
+
+![Desafio sobre desejos e necessidades](FotosTelas/FinQuest_16_Desafio_Desejos_e_necessidades.png)
+
+### Meta criada
+
+![Tela de meta criada](FotosTelas/FinQuest_17_Meta_criada.png)
+
+### Validação da meta
+
+![Tela de validação da meta](FotosTelas/FinQuest_18_Validacao_da_meta.png)
+
+### Economia adicionada
+
+![Tela de economia adicionada](FotosTelas/FinQuest_19_Economia_adicionada.png)
+
+### Excluir meta
+
+![Tela de exclusão de meta](FotosTelas/FinQuest_20_Excluir_meta.png)
+
+### Valor inválido
+
+![Tela de valor inválido](FotosTelas/FinQuest_21_Valor_invalido.png)
+
+## Integrantes
+
+- Bruno Barreto Lopes
+- João Victor Alves Saraiva
+- Vinicius Khouri Salmeron

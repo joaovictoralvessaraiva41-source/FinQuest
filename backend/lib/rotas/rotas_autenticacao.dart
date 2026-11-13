@@ -10,6 +10,7 @@ import '../servicos/servico_token.dart';
 
 class EntradaInvalida implements Exception {}
 
+/// Organiza as rotas de cadastro, login e consulta do usuário autenticad
 Router rotasAutenticacao(ServicoAutenticacao servico) {
   final roteador = Router();
   roteador.post(

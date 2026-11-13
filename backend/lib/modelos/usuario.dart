@@ -1,3 +1,4 @@
+/// Representa os dados de identificação do usuário
 class Usuario {
   const Usuario({
     required this.identificador,
@@ -15,6 +16,7 @@ class Usuario {
   };
 }
 
+/// Reúne os dados do usuário e a senha usada na autenticação
 class CredenciaisUsuario {
   const CredenciaisUsuario(this.usuario, this.senha);
   final Usuario usuario;

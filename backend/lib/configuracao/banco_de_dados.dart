@@ -2,6 +2,7 @@ import 'package:mysql_client_plus/mysql_client_plus.dart';
 
 import 'ambiente.dart';
 
+/// Guarda os resultados de uma operação no banco de dados
 class ResultadoSql {
   const ResultadoSql({
     required this.linhas,
@@ -11,6 +12,7 @@ class ResultadoSql {
   final BigInt identificadorInserido;
 }
 
+/// Define como executar comandos SQL no banco de dados
 abstract interface class ClienteSql {
   Future<ResultadoSql> executarInstrucaoPreparada(
     String instrucaoSql,
@@ -18,12 +20,12 @@ abstract interface class ClienteSql {
   );
 }
 
+/// Permite executar várias operações dentro de uma transação
 abstract interface class ClienteSqlTransacional implements ClienteSql {
   Future<T> emTransacao<T>(Future<T> Function(ClienteSql) acao);
 }
 
-// Os comandos são fixos. Falhas preservam a exceção original, inclusive quando
-// a conexão cai durante COMMIT; nenhuma operação é repetida automaticamente.
+/// Confirma as operações quando tudo dá certo ou desfaz em caso de erro
 Future<T> executarTransacaoSql<T>(
   ClienteSql cliente,
   Future<void> Function(String) controlar,
@@ -42,6 +44,7 @@ Future<T> executarTransacaoSql<T>(
   }
 }
 
+/// Controla as operações realizadas durante uma transação
 class _ClienteTransacao implements ClienteSql {
   _ClienteTransacao(this.executar);
   final Future<ResultadoSql> Function(String, List<Object?>) executar;
@@ -80,8 +83,6 @@ class BancoDeDados implements ClienteSqlTransacional {
     return ambiente['DB_PASSWORD']!;
   }
 
-  // Uma única conexão reutilizável é suficiente para este MVP. A serialização das
-  // operações impede consultas simultâneas no mesmo canal de comunicação MySQL.
   Future<TipoResultado> _serializar<TipoResultado>(
     Future<TipoResultado> Function() acao,
   ) {
@@ -120,8 +121,7 @@ class BancoDeDados implements ClienteSqlTransacional {
     }
   });
 
-  // Instruções nunca são repetidas automaticamente: um INSERT pode ter sido confirmado
-  // mesmo que a conexão tenha sido perdida antes do recebimento da resposta.
+  // Evita repetir comandos que podem já ter sido executados no banco.
   @override
   Future<ResultadoSql> executarInstrucaoPreparada(
     String instrucaoSql,
@@ -157,8 +157,6 @@ class BancoDeDados implements ClienteSqlTransacional {
   Future<T> emTransacao<T>(Future<T> Function(ClienteSql) acao) => _comConexao((
     conexao,
   ) async {
-    // A fila abrange toda a transação. O cliente interno usa a mesma conexão
-    // sem entrar novamente na fila, evitando intercalação e bloqueio mútuo.
     final cliente = _ClienteTransacao(
       (sql, parametros) => _executarNaConexao(conexao, sql, parametros),
     );

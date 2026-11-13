@@ -1,3 +1,4 @@
+/// Representa uma missão e o progresso do usuário nela
 class Missao {
   const Missao({
     required this.identificador,
@@ -31,6 +32,7 @@ class Missao {
   };
 }
 
+/// Guarda a data de conclusão da missão e os pontos obtidos
 class ConclusaoMissao {
   const ConclusaoMissao({
     required this.codigo,

@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:dotenv/dotenv.dart';
 
-/// Variáveis do processo têm prioridade sobre .env, permitindo alterar PORT temporariamente.
 Map<String, String> carregarAmbiente() {
   final variaveisArquivo = DotEnv(quiet: true)..load();
   return {

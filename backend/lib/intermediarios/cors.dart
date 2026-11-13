@@ -2,6 +2,7 @@ import 'package:shelf/shelf.dart';
 
 import '../http/resposta_json.dart';
 
+/// Define quais origens podem acessar as respostas do backend pelo navegador
 Middleware corsDesenvolvimento(String? origensConfiguradas) {
   const metodosPermitidos = ['GET', 'POST', 'DELETE'];
   final origens = (origensConfiguradas ?? '')
@@ -9,6 +10,7 @@ Middleware corsDesenvolvimento(String? origensConfiguradas) {
       .map((origem) => origem.trim())
       .where((origem) => origem.isNotEmpty)
       .toSet();
+  // Exige origens completas, sem caminhos ou parâmetros, para evitar configurações inválidas
   for (final origem in origens) {
     final endereco = Uri.tryParse(origem);
     if (endereco == null ||
@@ -27,6 +29,7 @@ Middleware corsDesenvolvimento(String? origensConfiguradas) {
   return (Handler tratadorInterno) => (Request requisicao) async {
     final origem = requisicao.headers['origin'];
     if (origem == null) return tratadorInterno(requisicao);
+    // Recusa origens que não foram autorizadas na configuração
     if (!origens.contains(origem)) {
       return respostaJson(
         403,

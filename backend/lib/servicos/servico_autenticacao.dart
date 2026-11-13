@@ -4,6 +4,7 @@ import 'servico_token.dart';
 
 class CredenciaisInvalidas implements Exception {}
 
+/// Cadastra usuários e verifica credenciais para iniciar novas sessões
 class ServicoAutenticacao {
   ServicoAutenticacao(this.usuarios, this.sessoes);
   final RepositorioUsuarios usuarios;

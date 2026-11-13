@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shelf/shelf.dart';
 
+/// Cria uma resposta HTTP em formato JSON.
 Response respostaJson(
   int codigoHttp,
   Map<String, Object?> corpo, {
