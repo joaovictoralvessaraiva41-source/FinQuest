@@ -198,6 +198,40 @@ Se mudar o endereço ou a porta do Flutter Web, ajuste `CORS_ALLOWED_ORIGINS` pa
 
 **Ambiente:** VS Code, Dart/Shelf e MySQL.
 
+### Como acessar e testar o FinQuest
+
+Após iniciar o backend e executar o Flutter Web, o aplicativo será aberto no Microsoft Edge.
+
+Para acessar o FinQuest pela primeira vez:
+
+1. Na tela inicial, clique em **Criar conta**.
+2. Preencha os dados solicitados e cadastre um usuário de teste.
+3. Entre no aplicativo utilizando o e-mail e a senha cadastrados.
+4. Na página inicial, explore as funcionalidades disponíveis.
+
+**Sugestão de dados para teste:**
+
+- **Nome:** Professor Teste
+- **E-mail:** [professor.teste@exemplo.com](mailto:professor.teste@exemplo.com)
+- **Senha:** Teste@12345
+
+Esses dados são apenas uma sugestão. A conta não está previamente cadastrada e precisa ser criada pelo professor no próprio aplicativo.
+
+**Funcionalidades recomendadas para testar:**
+
+- Criar uma meta financeira no Cofrinho.
+- Adicionar um valor à meta e acompanhar o progresso.
+- Consultar o histórico de movimentações.
+- Acessar e concluir as missões educativas.
+- Verificar os pontos de experiência (XP).
+- Consultar o perfil do usuário.
+
+## Integrantes
+
+- Bruno Barreto Lopes
+- João Victor Alves Saraiva
+- Vinicius Khouri Salmeron
+
 ## Telas do aplicativo
 
 ### Visão geral
@@ -299,9 +333,3 @@ Se mudar o endereço ou a porta do Flutter Web, ajuste `CORS_ALLOWED_ORIGINS` pa
 ### Valor inválido
 
 ![Tela de valor inválido](FotosTelas/FinQuest_21_Valor_invalido.png)
-
-## Integrantes
-
-- Bruno Barreto Lopes
-- João Victor Alves Saraiva
-- Vinicius Khouri Salmeron
