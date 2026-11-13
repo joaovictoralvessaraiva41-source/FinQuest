@@ -1,3 +1,10 @@
+# FinQuest
+**Integrantes:**
+
+- Bruno Barreto Lopes / RGM: 11251100297
+- João Victor Alves Saraiva / RGM: 11251101432
+- Vinicius Khouri Salmeron / RGM: 11251100301
+
 ### Sobre o FinQuest
 
 O **FinQuest** é um aplicativo de educação financeira desenvolvido para ajudar os usuários a organizar suas economias e aprender conceitos básicos sobre o uso do dinheiro de forma simples e interativa.
@@ -223,12 +230,6 @@ Para acessar o FinQuest pela primeira vez:
 - **Senha:** Teste@12345
 
 Esses dados são apenas uma sugestão. A conta não está previamente cadastrada e precisa ser criada pelo professor no próprio aplicativo.
-
-## Integrantes
-
-- Bruno Barreto Lopes
-- João Victor Alves Saraiva
-- Vinicius Khouri Salmeron
 
 ## Telas do aplicativo
 
